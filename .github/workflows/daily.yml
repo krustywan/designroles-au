@@ -42,6 +42,10 @@ jobs:
         run: python fetch_logos.py
 
       - name: Build the board
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}                 # empty = hidden from search engines; set at launch
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }} # optional visitor stats
+          FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}         # optional: where the feedback form sends
         run: |
           python build_board.py
           mkdir -p site
@@ -49,6 +53,9 @@ jobs:
           cp jobs.json site/jobs.json
           cp -r logos site/logos
           cp -r assets site/assets
+          cp -r roles site/roles
+          cp robots.txt llms.txt site/
+          if [ -f sitemap.xml ]; then cp sitemap.xml site/; fi
 
       - name: Prepare the website
         uses: actions/configure-pages@v5

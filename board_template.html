@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DesignRoles AU</title>
+<title>DesignRoles AU · Design, research and content jobs in Australia</title>
+__HEAD__
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
@@ -232,7 +233,7 @@ select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-
 .dacts .primary{min-height:52px;padding:0 26px;font-size:16px}
 .dacts .star{width:52px;height:52px;background:var(--s-c);color:var(--on-s)}
 .dacts .star[aria-pressed=true]{color:var(--primary)}
-.dacts #share{width:52px;height:52px;padding:0;background:var(--s-c)}
+.dacts #report,.dacts #share{width:52px;height:52px;padding:0;background:var(--s-c)}
 .sl{display:none}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;margin:14px 28px 0;border-top:1px solid var(--ov)}
 .facts div{padding:12px 0;border-bottom:1px solid var(--ov)}
@@ -331,7 +332,9 @@ dialog.sdrawer::backdrop{background:rgba(6,3,14,.5)}
   .sug{top:calc(100% + 6px);width:100%}
   .rbar{padding-top:16px}.tabs{width:100%}.tab{flex:auto;font-size:13px;padding:0 10px}
   .sortw{margin-left:0}.sortw span{display:none}
-  .jb{padding:14px 10px 14px 14px;gap:0 12px}
+  .jb{padding:12px 8px 12px 12px;gap:0 12px}
+  .py,.mt{margin-top:6px}
+  body.returning h1{font-size:28px;max-width:none}
   .av{width:42px;height:42px;font-size:13px;border-radius:10px}
   .dhead{padding:20px 20px 4px}.dbody{padding:20px}.facts{margin:12px 20px 0;grid-template-columns:1fr 1fr}
   .pg.num{display:none}.pg.num[aria-current=page]{display:inline-block}.gap{display:none}
@@ -423,6 +426,7 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('dra-seen'))document.body.classList.add('returning');localStorage.setItem('dra-seen','1')}catch(e){}</script>
 <header class="hero">
  <div class="clip" aria-hidden="true">
   <div class="aurora" id="aurora"><div class="layer" data-d="0.9"><i class="b1"></i></div><div class="layer" data-d="-1.3"><i class="b2"></i></div><div class="layer" data-d="1.6"><i class="b3"></i></div><div class="layer" data-d="-0.7"><i class="b4"></i></div></div>
@@ -433,7 +437,7 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
   <img class="coil" data-for="saved" data-src="assets/shape-saved.webp" alt="" width="983" height="1000">
  </div>
  <div class="wrap">
-  <div class="top"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</span><span class="proto">Prototype</span></div>
+  <div class="top"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</span></div>
   <div class="ptitle" id="ptitle" hidden><a class="pback" href="#/">← All roles</a><h1 id="pt-h"></h1><p class="psub" id="pt-p"></p></div>
   <div class="intro"><h1><span class="l1">Design, research and </span><span class="l2">content roles in Australia</span></h1></div>
   <div class="find" id="find">
@@ -463,17 +467,17 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
   <ul><li>UX, UI, product, service and interaction designers</li><li>User and design researchers</li><li>Content designers, UX writers and content strategists</li><li>CX, strategy, design systems, DesignOps and design leaders</li><li>Graduates through to heads of design, across every state and remote</li></ul>
   <h3>What makes it different</h3>
   <ul><li><b>Straight from the source.</b> Roles come from employers' own sites, so you see ones that never reach the big boards.</li><li><b>Sorted by discipline.</b> Not just "design" as a keyword: UX, research, content, service design and more.</li><li><b>Pay, work mode and recruiter ads made clear.</b> You can see at a glance what's advertised and who's behind it.</li><li><b>Free, no account needed.</b> Saved roles stay on your device.</li></ul>
-  <p class="fine">This is a prototype and a community project. If it helps you, share it with someone who's looking.</p>
+  <p class="fine">This is a free community project. If it helps you, share it with someone who's looking.</p>
  </section>
  <section class="page" id="page-feedback" hidden aria-labelledby="pt-h">
   <form class="pform" id="fbform" style="margin-top:0">
    <fieldset class="pfield"><legend class="pl">What's it about?</legend>
-    <label class="pr"><input type="radio" name="fbt" checked> Suggest an employer or job site</label>
-    <label class="pr"><input type="radio" name="fbt"> A role is wrong or out of date</label>
-    <label class="pr"><input type="radio" name="fbt"> Something isn't working</label>
-    <label class="pr"><input type="radio" name="fbt"> An idea or other feedback</label></fieldset>
-   <label class="pfield"><span class="pl">Details</span><textarea rows="5" required placeholder="e.g. Please add Example Co's careers page: example.com/careers"></textarea></label>
-   <label class="pfield"><span class="pl">Email <span class="fine">(optional, if you'd like a reply)</span></span><input type="email" placeholder="you@example.com" autocomplete="email"></label>
+    <label class="pr"><input type="radio" name="fbt" value="employer" checked> Suggest an employer or job site</label>
+    <label class="pr"><input type="radio" name="fbt" value="role"> A role is wrong or out of date</label>
+    <label class="pr"><input type="radio" name="fbt" value="bug"> Something isn't working</label>
+    <label class="pr"><input type="radio" name="fbt" value="idea"> An idea or other feedback</label></fieldset>
+   <label class="pfield"><span class="pl">Details</span><textarea name="details" rows="5" required placeholder="e.g. Please add Example Co's careers page: example.com/careers"></textarea></label>
+   <label class="pfield"><span class="pl">Email <span class="fine">(optional, if you'd like a reply)</span></span><input type="email" name="email" placeholder="you@example.com" autocomplete="email"></label>
    <button class="btn primary" type="submit">Send feedback</button>
    <div class="pok" hidden>Thanks! Feedback isn't connected yet, so this wasn't sent. It's a preview of the page.</div>
   </form>
@@ -527,7 +531,7 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
 <button class="burger" id="burger" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="lines" aria-hidden="true"><i></i><i></i></span></button>
 <div class="toast" id="toast" role="status"></div>
 
-<footer><div class="wrap"><span id="gen"></span><span>Prototype. Sources: employer careers sites (PageUp, SuccessFactors, Workday, Oracle, Greenhouse, Lever, Ashby, SmartRecruiters and others), the WA and Queensland government job boards, NSW Government, and APS vacancies from the Australian Public Service Gazette (CC BY 4.0). Summaries and tags are generated by rules and may be wrong; check the original ad. Employer logos are fetched from each employer's own website or public icon services and belong to their owners.</span></div></footer>
+<footer><div class="wrap"><span id="gen"></span><span>Sources: employer careers sites (PageUp, SuccessFactors, Workday, Oracle, Greenhouse, Lever, Ashby, SmartRecruiters and others), the WA and Queensland government job boards, NSW Government, and APS vacancies from the Australian Public Service Gazette (CC BY 4.0). Summaries and tags are generated by rules and may be wrong; check the original ad. Employer logos are fetched from each employer's own website or public icon services and belong to their owners.</span></div></footer>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -656,7 +660,7 @@ const card = j => {
   <button class="star" data-save="${j.id}" aria-pressed="${saved.has(j.id)}" aria-label="${saved.has(j.id) ? 'Remove from saved' : 'Save'}: ${esc(j.title)}">${STAR}</button>
   <p class="em">${esc(j.employer)}</p>
   <p class="lo">${esc(loc(j))}</p>
-  <p class="py ${j.pay ? '' : 'nd'}">${j.pay ? esc(j.pay.display) : 'Pay not disclosed'}</p>
+  ${j.pay ? `<p class="py">${esc(j.pay.display)}</p>` : ''}
   <p class="mt">${bits}</p>
 </div></article>`;
 };
@@ -684,6 +688,7 @@ const detail = j => {
    <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">${LINK[j.link_type] || 'View full ad'} ↗</a>
    <button class="star" data-save="${j.id}" aria-pressed="${saved.has(j.id)}" aria-label="${saved.has(j.id) ? 'Remove from saved' : 'Save role'}">${STAR}</button>
    <button class="btn" id="share" aria-label="Copy link to this role"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="sl">Copy link</span></button>
+   <button class="btn" id="report" aria-label="Report a problem with this role"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></button>
   </div>
   <dl class="facts">
    ${fact('Pay', j.pay ? j.pay.display : 'Not disclosed', !j.pay)}
@@ -839,6 +844,7 @@ document.addEventListener('click', e => {
   if (g('#fbtn') && phone()) { openMenu('all'); return; }
   if (g('#fbtn')) { st.open = !($('reveal').classList.contains('open')); if (!st.open && activeN()) st.open = true; store.set('dra-filters-open', st.open); render(true); return; }
   if (g('#back')) { closeDetail(); return; }
+  if (g('#report')) { const j = J.find(x => x.id === st.sel); if (mobile()) closeDetail(true); location.hash = '#/feedback'; setTimeout(() => { const f = $('fbform'), r = f.querySelector('input[value=role]'), t = f.querySelector('textarea'); if (r) r.checked = true; if (j) t.value = `Role: ${j.title} at ${j.employer}\n${j.url}\n\nWhat's wrong: `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 80); return; }
   if (g('#share')) { const u = location.href.split('#')[0] + '#role=' + st.sel; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast('Link copied, with your filters'), () => prompt('Copy this link', u)); return; }
   if ((b = g('.tab'))) { st.view = b.dataset.v; changed(); return; }
   if ((b = g('.job'))) { select(b.dataset.id); return; }
@@ -1314,7 +1320,14 @@ shut.addEventListener('click', () => { if (Date.now() - touchedAt > 700) toggleN
 $('mshade').addEventListener('click', closeNav);
 menu.addEventListener('click', e => { if (e.target.closest('.mlist a, .mfoot a')) closeNav(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && navOpen) closeNav(); });
-for (const f of ['fbform']) $(f).addEventListener('submit', e => { e.preventDefault(); e.target.querySelector('.pok').hidden = false; });
+const FEEDBACK_URL = '__FEEDBACK_URL__';
+$('fbform').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, ok = f.querySelector('.pok');
+  if (!FEEDBACK_URL.startsWith('http')) { ok.hidden = false; return; }
+  fetch(FEEDBACK_URL, {method: 'POST', body: new FormData(f), headers: {Accept: 'application/json'}})
+    .then(r => { if (!r.ok) throw 0; ok.textContent = 'Thanks! Your feedback has been sent.'; ok.hidden = false; f.querySelector('textarea').value = ''; })
+    .catch(() => { ok.textContent = "Sorry, that didn't send. Please try again in a moment."; ok.hidden = false; });
+});
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#/"]'); if (a && location.hash === '#/') { e.preventDefault(); route(); } });
 
 // ---------- Start: filters from the link, else from this device ----------
