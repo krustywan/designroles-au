@@ -24,7 +24,7 @@ EXCLUDE = re.compile(
     r"landscape|fashion|textile|kitchen|joinery|drafting|draftsperson|cad\b|bim\b|"
     r"clinical|research (fellow|assistant|associate|officer|scientist|nurse|coordinator|technician|engineer|analyst)|"
     r"postdoc|lecturer|professor|phd|academic|scientist|laboratory|trial|"
-    r"market research|data|analyst|sales|account (manager|executive)|recruit|talent|payroll|finance|"
+    r"market research|data|analyst|analytics|sales|account (manager|executive)|recruit|talent|payroll|finance|"
     r"game design|level design|sound design|lighting|set design|costume|"
     r"assessment design|program design|policy design|course design|"
     r"customer experience (officer|consultant|representative|specialist|agent|associate|advisor|team member)|"
