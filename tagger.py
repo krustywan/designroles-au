@@ -8,7 +8,7 @@ import re
 # Order matters: first match on the TITLE wins. Description is only used to break ties.
 DISCIPLINES = [
     ("Research", r"\b(ux|user|design|customer|experience|product|usability|qualitative|mixed[- ]methods)\s+research(er)?\b|research\s*ops|research operations|researchops|\buxr\b|research (lead|manager|designer)|research enablement|survey insights|behaviou?ral scien|human factors|customer listening|voice of (the )?customer"),
-    ("Service, strategy & CX", r"service design|business design|design strateg|strategic design|\bcx\b|customer experience|human[- ]cent(red|ered)|\bhcd\b|innovation design|experience strateg|journey (design|manager|lead|specialist)|co-?design|design thinking|cx analyst|customer experience analyst|experience improvement|service improvement|customer strateg|proposition (design|lead|manager)|product discovery|engagement strateg|venture (lead|design)|inclusive (products?|design)"),
+    ("Service, strategy & CX", r"service design|business design|design strateg|strategic design|\bcx\b|customer experience|human[- ]cent(red|ered)|\bhcd\b|innovation design|experience strateg|journey (design|manager|lead|specialist)|co-?design|design thinking|cx analyst|customer experience analyst|experience improvement|customer strateg|proposition (design|lead|manager)|product discovery|engagement strateg|venture (lead|design)|inclusive (products?|design)"),
     ("Content", r"content design|content op(eration)?s\b|contentops|ux writ|content strateg|conversation(al)? design|copywriter.*(ux|product)|ux copy"),
     ("Systems & DesignOps", r"design system|designops|design ops|design operations|design technologist|design engineer|ui engineer.*design"),
     ("Leadership", r"head of (design|ux|user research|design research|ux research|experience|cx|product design|service design)|design (director|manager)|director.*(design|experience)|(ux|cx|research|experience design|product design|service design|content design) (manager|director)|chief design|vp.*design"),
@@ -37,7 +37,7 @@ EXCLUDE = re.compile(
 OVERRIDE = re.compile(r"(cx|customer experience)\s*(&|and)\s*insights?|cx analyst|customer experience analyst|survey insights|research enablement|research op|behaviou?ral scien|experience architect|\bux\b|user experience|service design|product design|content design|content op(eration)?s\b|contentops|design system|ux research|user research", re.I)
 
 
-HARD_EXCLUDE = re.compile(r"urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
+HARD_EXCLUDE = re.compile(r"infrastructure|planning and design|capital works|urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
 NON_DIGITAL = re.compile(r"garment|apparel|fashion|homewares|soft home|hard home|interior design|architectural (design|drafting|documentation)|building design|cad draft|technical cad|furniture|kitchen|landscape|joinery|packaging design|textile|footwear|jewell?ery|print designer|millinery|tech pack", re.I)
 
 
