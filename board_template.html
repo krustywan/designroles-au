@@ -558,14 +558,14 @@ const loc = j => j.location || j.states.join(', ') || 'Location not stated';
 const CITY = {WA: 'Perth & WA', NSW: 'Sydney & NSW', VIC: 'Melbourne & VIC', QLD: 'Brisbane & QLD', SA: 'Adelaide & SA', ACT: 'Canberra', TAS: 'Hobart & TAS', NT: 'Darwin & NT', Remote: 'Remote'};
 const FACETS = [
   {k: 'loc', title: 'Location', order: Object.keys(CITY), label: v => CITY[v] || v, get: j => [...j.states, ...((j.remote_apac || j.work_mode === 'Remote') ? ['Remote'] : [])]},
-  {k: 'disc', title: 'Discipline', order: ORDER, get: j => [j.discipline], icon: v => `<i class="dot" style="--dd:${DISC[v]}"></i>`},
+  {k: 'disc', title: 'Discipline', order: ORDER, showAll: true, get: j => [j.discipline], icon: v => `<i class="dot" style="--dd:${DISC[v]}"></i>`},
   {k: 'sen', title: 'Seniority', order: ["Graduate / Intern", "Junior", "Mid", "Senior", "Lead / Principal", "Head / Director"], get: j => [j.seniority]},
   {k: 'mode', title: 'Work mode', order: ["Remote", "Hybrid", "Onsite", "Not stated"], get: j => [j.work_mode]},
   {k: 'emp', title: 'Work type', order: ["Permanent", "Contract", "Fixed term", "Part time", "Casual", "Internship / Grad", "Not stated"], get: j => [j.employment]},
   {k: 'sec', title: 'Sector', hideZero: true, get: j => [j.sector || 'Not stated']},
 ];
 const FK = Object.fromEntries(FACETS.map(f => [f.k, f]));
-for (const f of FACETS) { const have = new Set(J.flatMap(f.get)); f.opts = f.order ? f.order.filter(v => have.has(v)) : [...have].sort(); }
+for (const f of FACETS) { const have = new Set(J.flatMap(f.get)); f.opts = f.showAll ? f.order : f.order ? f.order.filter(v => have.has(v)) : [...have].sort(); }
 const TOGGLES = [['pay', 'Pay listed', j => !!j.pay], ['lead', 'People leader roles', j => j.people_leader], ['norec', 'Hide recruiter ads', j => !j.via_recruiter]];
 const st = { view: 'all', page: 1, sel: null, q: '', wtxt: '', sort: 'new', open: true, pop: null, f: Object.fromEntries(FACETS.map(f => [f.k, new Set()])), t: {pay: false, lead: false, norec: false} };
 let saved = new Set(store.get('dra-saved', []));
