@@ -2,6 +2,15 @@
 
 What's next for DesignRoles AU. Tick items off as they ship; add new ones at the bottom of their section.
 
+## Launch checklist (new web address)
+
+1. Point the new domain at GitHub Pages (repo Settings > Pages > Custom domain).
+2. Add a repository variable `SITE_URL` with the full address, e.g. `https://designroles.com.au` (Settings > Secrets and variables > Actions > Variables). This switches on search engines: pages lose "noindex", robots.txt allows crawling, and a sitemap is published.
+3. Run the daily workflow once, then add the site to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`. Bing also feeds ChatGPT search and Copilot.
+4. Optional: visitor stats. Sign up at goatcounter.com (free, no cookie banner needed) and add its code as the `GOATCOUNTER_CODE` variable.
+5. Optional: connect the feedback form. Create a free Formspree form and add its address as the `FEEDBACK_URL` variable.
+6. Apply for the Adzuna API key now that the site has an address.
+
 ## First things after launch
 - [ ] **Adzuna feed** for recruiter roles and the states that block GitHub (NSW, ACT, Tasmania). Adzuna's free developer key needs the site's public web address, so sign up once the board is live at its launch address, then add the app ID and key as GitHub secrets `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Its terms require a "Jobs by Adzuna" label on every role it supplies, with "Jobs" linking to Adzuna. Show only roles we don't already have direct from the employer, clearly marked.
 

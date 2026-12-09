@@ -27,7 +27,124 @@ def white_only_svg(path):
 for j in d["jobs"]:
     j["logo_dark"] = bool(j["logo"]) and white_only_svg(j["logo"])
 data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
-open("board.html", "w").write(open("board_template.html").read().replace("__COIL__", "assets/coil.webp").replace("__DATA__", data))
+import html as H, shutil
+from datetime import datetime
+# ---------- Search engines and link previews ----------
+# SITE_URL is a repository variable. Leave it empty while the board lives on its GitHub address: every page is marked
+# "noindex" and robots.txt blocks crawlers. Set it to the real address (e.g. https://designroles.com.au) at launch and
+# the board becomes crawlable, with canonical links, a sitemap and Google for Jobs data.
+SITE = os.environ.get("SITE_URL", "").strip().rstrip("/")
+LIVE = bool(SITE)
+BASE = SITE or "https://krustywan.github.io/designroles-au"
+GC = os.environ.get("GOATCOUNTER_CODE", "").strip()          # visitor stats (goatcounter.com), optional
+FEEDBACK_URL = os.environ.get("FEEDBACK_URL", "").strip()     # where the feedback form sends (e.g. Formspree), optional
+DESC = ("Free board of design, research and content jobs in Australia: UX, product, service design, research, "
+        "content design and more, gathered every morning from about 300 employers' own careers sites.")
+e = lambda x: H.escape(str(x or ""), quote=True)
+robots = '<meta name="robots" content="index, follow, max-snippet:-1">' if LIVE else '<meta name="robots" content="noindex, nofollow">'
+analytics = f'<script data-goatcounter="https://{e(GC)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GC else ""
+
+def head(title, desc, path, image="assets/og.jpg"):
+    url = f"{BASE}/{path}"
+    return "\n".join(x for x in [
+        f'<meta name="description" content="{e(desc)}">', robots,
+        f'<link rel="canonical" href="{e(url)}">' if LIVE else "",
+        '<meta name="theme-color" content="#120828">',
+        f'<link rel="icon" href="{"../" if path.startswith("roles/") else ""}assets/favicon.svg" type="image/svg+xml">',
+        '<meta property="og:type" content="website">', '<meta property="og:site_name" content="DesignRoles AU">',
+        f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(desc)}">',
+        f'<meta property="og:url" content="{e(url)}">', f'<meta property="og:image" content="{BASE}/{image}">',
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">', analytics] if x)
+
+site_ld = {"@context": "https://schema.org", "@graph": [
+    {"@type": "WebSite", "name": "DesignRoles AU", "url": BASE + "/", "description": DESC, "inLanguage": "en-AU"},
+    {"@type": "Organization", "name": "DesignRoles AU", "url": BASE + "/", "logo": BASE + "/assets/favicon.svg"}]}
+noscript = "<noscript><ul>" + "".join(f'<li><a href="roles/{j["id"]}.html">{e(j["title"])} at {e(j["employer"])}, {e(j.get("location") or ", ".join(j.get("states") or []))}</a></li>' for j in d["jobs"]) + "</ul></noscript>"
+index_head = head("DesignRoles AU · Design, research and content jobs in Australia", DESC, "") + \
+    f'\n<script type="application/ld+json">{json.dumps(site_ld)}</script>'
+page = (open("board_template.html").read().replace("__COIL__", "assets/coil.webp").replace("__DATA__", data)
+        .replace("__HEAD__", index_head).replace("__FEEDBACK_URL__", FEEDBACK_URL).replace("</main>", noscript + "</main>", 1))
+open("board.html", "w").write(page)
+
+# ---------- A page per role: shareable, crawlable, with Google for Jobs data ----------
+EMP = {"Permanent": "FULL_TIME", "Contract": "CONTRACTOR", "Fixed term": "TEMPORARY", "Part time": "PART_TIME",
+       "Casual": "PER_DIEM", "Internship / Grad": "INTERN"}
+UNIT = {"year": "YEAR", "day": "DAY", "hour": "HOUR", "month": "MONTH", "week": "WEEK"}
+STATE = {"WA": "WA", "NSW": "NSW", "VIC": "VIC", "QLD": "QLD", "SA": "SA", "ACT": "ACT", "TAS": "TAS", "NT": "NT"}
+shutil.rmtree("roles", ignore_errors=True); os.makedirs("roles")
+ROLE_CSS = ("body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b;background:#f4f4f5;line-height:1.5}"
+            "header{background:linear-gradient(180deg,#06030d,#22104f);color:#fff;padding:20px max(16px,5vw)}header a{color:#fff;font-weight:650;text-decoration:none}"
+            "main{max-width:760px;margin:0 auto;padding:28px max(16px,4vw) 48px}h1{font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.03em;margin:4px 0 8px}"
+            ".k{color:#52525b;font-size:14px;margin:0}.e{font-size:18px;margin:0 0 20px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:16px;margin:0 0 20px}"
+            "dt{font-size:13px;color:#52525b}dd{margin:0;font-weight:600}.btn{display:inline-block;background:#18181b;color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:600}"
+            ".all{display:inline-block;margin-left:16px;color:#5b21b6}.fine{font-size:14px;color:#52525b}")
+urls = [(BASE + "/", d["generated"][:10])]
+for j in d["jobs"]:
+    states = [s for s in (j.get("states") or []) if s in STATE]
+    city = (j.get("location") or "").split(",")[0].strip()
+    remote = j.get("work_mode") == "Remote" or j.get("remote_apac")
+    places = [{"@type": "Place", "address": {"@type": "PostalAddress", **({"addressLocality": city} if city and city.lower() not in ("remote", "australia") else {}),
+                                              "addressRegion": s, "addressCountry": "AU"}} for s in states] or \
+             [{"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "AU"}}]
+    posted = j.get("posted") or j.get("first_seen") or d["generated"][:10]
+    ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": j["title"],
+          "description": f"<p>{e(j.get('summary') or j['title'] + ' at ' + j['employer'])}</p>",
+          "datePosted": posted, "hiringOrganization": {"@type": "Organization", "name": j["employer"],
+          **({"sameAs": "https://" + domains[j["employer"]]} if domains.get(j["employer"]) else {})},
+          "jobLocation": places, "directApply": False, "url": f"{BASE}/roles/{j['id']}.html"}
+    if remote:
+        ld["jobLocationType"] = "TELECOMMUTE"; ld["applicantLocationRequirements"] = {"@type": "Country", "name": "Australia"}
+    if EMP.get(j.get("employment")):
+        ld["employmentType"] = EMP[j["employment"]]
+    p = j.get("pay")
+    if p and p.get("period") in UNIT and p.get("max"):
+        ld["baseSalary"] = {"@type": "MonetaryAmount", "currency": "AUD", "value": {"@type": "QuantitativeValue",
+                            "minValue": p.get("min") or p["max"], "maxValue": p["max"], "unitText": UNIT[p["period"]]}}
+    loc = j.get("location") or ", ".join(j.get("states") or []) or "Australia"
+    desc = f"{j['title']} at {j['employer']}, {loc}. {j.get('discipline', '')} role, {(j.get('work_mode') or '').lower()}. " + (j.get("summary") or "")[:160]
+    fact = lambda k, v: f"<div><dt>{k}</dt><dd>{e(v)}</dd></div>" if v and v != "Not stated" else ""
+    body = f"""<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(j['title'])} at {e(j['employer'])} · DesignRoles AU</title>
+{head(f"{j['title']} at {j['employer']}", desc, f"roles/{j['id']}.html")}
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
+<style>{ROLE_CSS}</style></head><body>
+<header><a href="../">DesignRoles AU</a></header>
+<main><p class="k">{e(j.get('discipline'))}{' · via a recruiter' if j.get('via_recruiter') else ''}</p>
+<h1>{e(j['title'])}</h1><p class="e">{e(j['employer'])} · {e(loc)}</p>
+<dl>{fact('Pay', p['display'] if p else '')}{fact('Work mode', j.get('work_mode'))}{fact('Work type', j.get('employment'))}{fact('Seniority', j.get('seniority'))}{fact('Posted', posted)}</dl>
+<p>{e(j.get('summary') or '')}</p>
+<p><a class="btn" href="{e(j['url'])}" rel="noopener">View the full ad on {e(j['employer'])}'s site</a><a class="all" href="../#role={j['id']}">See it on the board</a></p>
+<p class="fine">DesignRoles AU lists design, research and content roles from Australian employers' own careers sites, updated every morning. Always apply through the employer's original ad.</p>
+</main></body></html>"""
+    open(f"roles/{j['id']}.html", "w").write(body)
+    urls.append((f"{BASE}/roles/{j['id']}.html", posted))
+
+# ---------- robots.txt, sitemap and llms.txt ----------
+open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n" if LIVE else "User-agent: *\nDisallow: /\n")
+if LIVE:
+    open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        "".join(f"<url><loc>{e(u)}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
+elif os.path.exists("sitemap.xml"):
+    os.remove("sitemap.xml")
+discs = {}
+for j in d["jobs"]:
+    discs[j.get("discipline")] = discs.get(j.get("discipline"), 0) + 1
+open("llms.txt", "w").write(f"""# DesignRoles AU
+
+> {DESC}
+
+DesignRoles AU is a free, independent job board for Australia. Every morning it checks about 300 employers' careers sites
+and the WA, Queensland, SA, NT, Victorian and federal government job boards, and keeps only design, research and content roles.
+Each role links to the employer's original ad. Updated {d['generated']} AWST, with {d['count']} live roles.
+
+Disciplines: {', '.join(f'{k} ({v})' for k, v in sorted(discs.items(), key=lambda x: -x[1]) if k)}.
+
+## Pages
+- [All roles]({BASE}/): searchable and filterable by discipline, seniority, location, work mode and pay
+- [Role pages]({BASE}/roles/): one page per live role, e.g. {BASE}/roles/{d['jobs'][0]['id']}.html
+- [Open data]({BASE}/jobs.json): every live role as JSON, refreshed daily
+""")
 print("board.html", len(data), "bytes of data,", d["count"], "roles,", sum(1 for j in d["jobs"] if j["logo"]), "with logos")
 nologo = sorted({j["employer"] for j in d["jobs"] if not j["logo"]})
 if nologo:
