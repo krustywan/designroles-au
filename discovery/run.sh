@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
-# What the testing-only Probe workflow runs on probe/* branches.
-set -e
-python discovery/test_sources.py discovery/new_sources.json
+python3 - <<'PY'
+import json, urllib.request
+d=json.loads(urllib.request.urlopen("https://krustywan.github.io/designroles-au/jobs.json").read())
+for j in d["jobs"]:
+    if j.get("work_mode")=="Remote" or not j.get("states"):
+        print("J", j["title"][:50], "|", j["employer"], "|", j.get("location"), "|", j.get("source"), "|", j.get("states"), "|", j.get("remote_apac"), "|", j.get("task"))
+PY
