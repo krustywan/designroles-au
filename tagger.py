@@ -115,11 +115,21 @@ def states_of(location):
     return [k for k, rx in STATES_RE.items() if rx.search(location or "")]
 
 
+OVERSEAS_RE = re.compile(
+    r"united states|\busa\b|\bu\.?s\.?a?\b(?!\w)|\bus[- ]remote|remote[- ,(]+us\b|americas?\b|north america|latam|latin america|"
+    r"canada|toronto|vancouver|montreal|new york|\bnyc\b|san francisco|\bsf\b|los angeles|seattle|chicago|boston|austin|"
+    r"denver|atlanta|miami|portland|san diego|san jose|washington,? d\.?c|california|texas|florida|colorado|massachusetts|"
+    r"united kingdom|\buk\b|london|manchester|edinburgh|ireland|dublin|europe|\bemea\b|germany|berlin|amsterdam|paris|"
+    r"barcelona|madrid|lisbon|stockholm|copenhagen", re.I)
+
+
 def in_scope_location(location, workplace, desc=""):
     """True if the role is in Australia, or remote and open to Australia/APAC."""
     loc = location or ""
     if AU_RE.search(loc):
         return True
+    if OVERSEAS_RE.search(f"{loc} {workplace}"):
+        return False   # named for the US, Canada, the UK or Europe and nowhere in Australia, even if "remote"
     remote = re.search(r"remote", f"{loc} {workplace}", re.I)
     if remote and (APAC_RE.search(loc) or re.search(r"(based|located|living|reside) (in|within) australia|australia[- ]based|apac|australian time ?zone|aest", desc or "", re.I)):
         return True
