@@ -22,7 +22,8 @@ def get(url, data=None, headers=None, timeout=25, tries=4):
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and i < tries - 1:
-                time.sleep(15 * (i + 1))
+                wait = e.headers.get("Retry-After") if e.headers else None
+                time.sleep(min(int(wait), 120) if wait and wait.isdigit() else 20 * (i + 1))
                 continue
             raise
         except Exception:
@@ -81,7 +82,7 @@ def jsonld_job(page):
 # Broad title pre-filter so we only fetch details for plausible roles (keeps traffic light).
 CANDIDATE = re.compile(
     r"design|\bux\b|\bui\b|user experience|customer experience|\bcx\b|research|"
-    r"content strateg|ux writ|experience architect|human[- ]centred|human[- ]centered|"
+    r"content strateg|content (?:&|and) (?:ai )?knowledge|ux writ|experience architect|human[- ]centred|human[- ]centered|"
     r"service design|insight|usability|interaction|creative|visual|brand|motion|illustrat|"
     r"accessibility|journey|inclusive|improvement|behavioural|behavioral|human factors|proposition|"
     r"product discovery|content ?op|engagement strateg|customer strateg|customer listening|voice of (the )?customer|venture",
@@ -308,14 +309,14 @@ def workday(host, tenant, site, employer):
             break
         posts += page
         offset += 20
-        time.sleep(DELAY)
+        time.sleep(1.2)
     seen = set()
     for p in posts:
         path = p.get("externalPath", "")
         if path in seen or not candidate(p.get("title")):
             continue
         seen.add(path)
-        time.sleep(DELAY)
+        time.sleep(1.2)
         try:
             info = json.loads(get(base + path, headers={"Accept": "application/json"})).get("jobPostingInfo", {})
         except Exception:
