@@ -130,6 +130,8 @@ def build(raw):
         # An Australian employer's own careers site with no location on the ad: assume Australia.
         if not (j["location"] or "").strip() and j["source"] in ("workday", "oracle", "successfactors", "pageup", "pageup-site", "avature", "radancy", "phenom", "livehire", "sf-classic", "vic-jobtools", "bamboohr", "sa-gov", "nt-gov", "teamtailor", "taleo", "workable", "atlassian"):
             j["location"] = "Australia"
+        if T.TITLE_OVERSEAS_RE.search(title) and not T.AU_RE.search(title):
+            continue  # the title itself names an overseas place, e.g. "(w/m/d) (Eschborn / Frankfurt, DE)"
         if j["source"] not in ("wa-gov", "vic-gov", "qld-gov") and not T.in_scope_location(j["location"], j.get("workplace", ""), j.get("description", "")):
             continue
         if j.pop("_needs_detail", False):

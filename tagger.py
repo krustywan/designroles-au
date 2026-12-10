@@ -120,7 +120,14 @@ OVERSEAS_RE = re.compile(
     r"canada|toronto|vancouver|montreal|new york|\bnyc\b|san francisco|\bsf\b|los angeles|seattle|chicago|boston|austin|"
     r"denver|atlanta|miami|portland|san diego|san jose|washington,? d\.?c|california|texas|florida|colorado|massachusetts|"
     r"united kingdom|\buk\b|london|manchester|edinburgh|ireland|dublin|europe|\bemea\b|germany|berlin|amsterdam|paris|"
-    r"barcelona|madrid|lisbon|stockholm|copenhagen", re.I)
+    r"barcelona|madrid|lisbon|stockholm|copenhagen|deutschland|frankfurt|eschborn|munich|münchen|hamburg|düsseldorf|"
+    r"stuttgart|cologne|köln|zurich|zürich|\b[mwd]/[mwd]/[mwd]\b", re.I)
+# Places named in a job title (some global careers sites put the location there). No bare "us" here: titles say "join us".
+TITLE_OVERSEAS_RE = re.compile(
+    r"\b[mwd]/[mwd]/[mwd]\b|united states|\busa\b|\(us\)|\bus[- ]based|canada|new york|san francisco|london|"
+    r"united kingdom|\(uk\)|ireland|germany|deutschland|frankfurt|eschborn|munich|münchen|berlin|hamburg|"
+    r"düsseldorf|zurich|zürich|amsterdam|paris|europe|\bemea\b|india|bangalore|bengaluru|hyderabad|pune|"
+    r"\b[A-Z]{2}, DE\b|, DE, \d{5}", re.I)
 
 
 def in_scope_location(location, workplace, desc=""):
