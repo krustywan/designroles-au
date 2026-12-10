@@ -78,17 +78,28 @@ def collect():
         try:
             for j in fn():
                 j["sector"] = sector
+                j["_task"] = name
                 got.append(j)
             return got, f"ok   {name}: {len(got)} candidates"
         except Exception as e:
+            FAILED.add(name)
             return got, f"FAIL {name}: {type(e).__name__} {str(e)[:120]}"
 
+    # Workday sites share servers and rate-limit us, so they're read one employer at a time on their own lane,
+    # while everything else runs 8 at a time.
+    all_tasks = list(tasks())
+    wd = [t for t in all_tasks if t[0].startswith("workday/")]
+    rest = [t for t in all_tasks if not t[0].startswith("workday/")]
     raw = []
-    with cf.ThreadPoolExecutor(8) as ex:
-        for got, line in ex.map(run_one, tasks()):
+    with cf.ThreadPoolExecutor(1) as lane, cf.ThreadPoolExecutor(8) as ex:
+        a, b = lane.map(run_one, wd), ex.map(run_one, rest)
+        for got, line in list(b) + list(a):
             raw += got
             log.append(line)
     return raw
+
+
+FAILED = set()   # sources that could not be read this run
 
 
 def build(raw):
@@ -142,7 +153,7 @@ def build(raw):
             work_mode=mode, employment=T.employment(j.get("employment_type", ""), title, desc),
             pay=p, via_recruiter=T.via_recruiter(j["employer"], desc),
             posted=j.get("posted", ""), url=url, link_type=link_type, source=j["source"],
-            summary=T.summary(desc),
+            summary=T.summary(desc), task=j.get("_task", ""),
         ))
         DESCS[out[-1]["id"]] = desc
     return out
@@ -156,12 +167,33 @@ PREVIOUS = "https://krustywan.github.io/designroles-au/jobs.json"
 PREV_AI = {}   # AI summaries already on the published board
 
 
-def remember_first_seen(jobs, today):
+def load_previous():
+    try:
+        return json.loads(C.get(PREVIOUS, tries=2))
+    except Exception as e:
+        log.append(f"previous board: could not read it ({e})")
+        return None
+
+
+def carry_over(jobs, old):
+    """A site that blocked us today keeps yesterday's roles, for up to 3 runs in a row, so a bad day doesn't empty it."""
+    if not old:
+        return
+    have, n = {j["id"] for j in jobs}, 0
+    for j in old.get("jobs", []):
+        if j.get("task") in FAILED and j["id"] not in have and j.get("carried", 0) < 3:
+            jobs.append(dict(j, carried=j.get("carried", 0) + 1)); n += 1
+    if n:
+        log.append(f"carried over {n} roles from sites that couldn't be read today")
+
+
+def remember_first_seen(jobs, today, old):
     """Give every role the date we first saw it, by reading yesterday's published board.
     Roles that were already on the board before we tracked this get their posted date (or none)."""
     prev, by_url = {}, {}
     try:
-        old = json.loads(C.get(PREVIOUS, tries=2))
+        if old is None:
+            raise RuntimeError("no previous board")
         for j in old.get("jobs", []):
             prev[j["id"]] = by_url[j["url"]] = j["first_seen"] if "first_seen" in j else (j.get("posted") or "")
             if j.get("ai"):
@@ -179,7 +211,9 @@ if __name__ == "__main__":
     json.dump(raw, open("raw.json", "w"))
     jobs = build(raw)
     perth = time.gmtime(time.time() + 8 * 3600)  # GitHub's computers run on UTC; the board shows Perth time
-    remember_first_seen(jobs, time.strftime("%Y-%m-%d", perth))
+    old = load_previous()
+    carry_over(jobs, old)
+    remember_first_seen(jobs, time.strftime("%Y-%m-%d", perth), old)
     summarise.add_summaries(jobs, DESCS, PREV_AI, log)
     jobs.sort(key=lambda x: x["posted"] or x["first_seen"] or "", reverse=True)
     json.dump(dict(generated=time.strftime("%Y-%m-%d %H:%M", perth), count=len(jobs), jobs=jobs),
