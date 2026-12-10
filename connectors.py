@@ -82,7 +82,7 @@ def jsonld_job(page):
 # Broad title pre-filter so we only fetch details for plausible roles (keeps traffic light).
 CANDIDATE = re.compile(
     r"design|\bux\b|\bui\b|user experience|customer experience|\bcx\b|research|"
-    r"content strateg|ux writ|experience architect|human[- ]centred|human[- ]centered|"
+    r"content strateg|content (?:&|and) (?:ai )?knowledge|ux writ|experience architect|human[- ]centred|human[- ]centered|"
     r"service design|insight|usability|interaction|creative|visual|brand|motion|illustrat|"
     r"accessibility|journey|inclusive|improvement|behavioural|behavioral|human factors|proposition|"
     r"product discovery|content ?op|engagement strateg|customer strateg|customer listening|voice of (the )?customer|venture",
