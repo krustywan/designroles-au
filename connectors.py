@@ -284,14 +284,29 @@ KEYWORDS = ["designer", "design", "user experience", "UX", "researcher", "servic
 
 
 # ---------------- Workday (public cxs API) ----------------
+WD_BLOCKS = [0]   # Workday employers refused in a row; after 3, Workday is blocking us for the day
+
+
 def workday(host, tenant, site, employer):
+    if WD_BLOCKS[0] >= 3:
+        raise RuntimeError("skipped: Workday is refusing requests today")
+    try:
+        yield from _workday(host, tenant, site, employer)
+        WD_BLOCKS[0] = 0
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            WD_BLOCKS[0] += 1
+        raise
+
+
+def _workday(host, tenant, site, employer):
     """Workday's keyword search is loose, so list every posting (titles only) and filter titles ourselves."""
     base = f"https://{host}/wday/cxs/{tenant}/{site}"
     hdr = {"Content-Type": "application/json", "Accept": "application/json"}
     offset, total, posts, facets = 0, None, [], {}
     while total is None or offset < min(total, 2000):
         body = json.dumps({"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": ""}).encode()
-        d = json.loads(get(base + "/jobs", data=body, headers=hdr))
+        d = json.loads(get(base + "/jobs", data=body, headers=hdr, tries=2))
         if total is None:
             total = d.get("total", 0)
             if total > 1000 and not facets:
