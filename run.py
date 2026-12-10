@@ -2,6 +2,7 @@
 
 Usage: python3 run.py            (all sources in sources.json)
 """
+import os
 import json, time, re, sys, traceback, hashlib
 import summarise
 import connectors as C
@@ -89,6 +90,11 @@ def collect():
     # while everything else runs 8 at a time.
     all_tasks = list(tasks())
     wd = [t for t in all_tasks if t[0].startswith("workday/")]
+    if os.environ.get("SKIP_WORKDAY"):
+        # Workday is read once a day, by the morning run. Extra runs reuse the morning's Workday roles.
+        SKIPPED.update(t[0] for t in wd)
+        log.append(f"workday: skipped on this extra run ({len(wd)} employers); keeping the morning's roles")
+        wd = []
     rest = [t for t in all_tasks if not t[0].startswith("workday/")]
     raw = []
     with cf.ThreadPoolExecutor(1) as lane, cf.ThreadPoolExecutor(8) as ex:
@@ -100,12 +106,20 @@ def collect():
 
 
 FAILED = set()   # sources that could not be read this run
+SKIPPED = set()  # sources deliberately not read this run
 
 
 def build(raw):
     out, seen = [], set()
     for j in raw:
         title = re.sub(r"\s+", " ", j["title"]).strip()
+        if j.get("_reuse"):
+            # Already on yesterday's board: keep it as it was, unless today's taxonomy now rules it out.
+            prev = dict(j["_reuse"], task=j.get("_task", ""))
+            prev.pop("carried", None)
+            if T.discipline(title, prev.get("summary", "")) and prev["id"] not in {o["id"] for o in out}:
+                out.append(prev)
+            continue
         disc = T.discipline(title, j.get("description", ""))
         if not disc:
             continue
@@ -181,10 +195,14 @@ def carry_over(jobs, old):
         return
     have, n = {j["id"] for j in jobs}, 0
     for j in old.get("jobs", []):
-        if j.get("task") in FAILED and j["id"] not in have and j.get("carried", 0) < 3:
+        if j["id"] in have:
+            continue
+        if j.get("task") in SKIPPED:
+            jobs.append(dict(j)); n += 1
+        elif j.get("task") in FAILED and j.get("carried", 0) < 3:
             jobs.append(dict(j, carried=j.get("carried", 0) + 1)); n += 1
     if n:
-        log.append(f"carried over {n} roles from sites that couldn't be read today")
+        log.append(f"carried over {n} roles from sites not read today")
 
 
 def remember_first_seen(jobs, today, old):
@@ -207,16 +225,19 @@ def remember_first_seen(jobs, today, old):
 
 if __name__ == "__main__":
     t0 = time.time()
+    old = load_previous()
+    if old:
+        C.PREV_ROLES.update({j["id"]: j for j in old.get("jobs", [])})
     raw = collect()
     json.dump(raw, open("raw.json", "w"))
     jobs = build(raw)
     perth = time.gmtime(time.time() + 8 * 3600)  # GitHub's computers run on UTC; the board shows Perth time
-    old = load_previous()
     carry_over(jobs, old)
     remember_first_seen(jobs, time.strftime("%Y-%m-%d", perth), old)
     summarise.add_summaries(jobs, DESCS, PREV_AI, log)
     jobs.sort(key=lambda x: x["posted"] or x["first_seen"] or "", reverse=True)
     json.dump(dict(generated=time.strftime("%Y-%m-%d %H:%M", perth), count=len(jobs), jobs=jobs),
               open("jobs.json", "w"), indent=1)
+    json.dump(dict(date=time.strftime("%Y-%m-%d", perth), failed=sorted(FAILED)), open("health.json", "w"))
     print("\n".join(log))
     print(f"raw candidates: {len(raw)}  kept: {len(jobs)}  in {time.time()-t0:.0f}s")

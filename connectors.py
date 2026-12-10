@@ -4,7 +4,7 @@ Raw shape:
   source, source_id, employer, title, url, location, description (text),
   posted (ISO date or ''), employment_type, workplace, salary_text, remote_flag
 """
-import json, re, time, html, os, datetime, urllib.request, urllib.parse, urllib.error
+import hashlib, json, re, time, html, os, datetime, urllib.request, urllib.parse, urllib.error
 import xml.etree.ElementTree as ET
 
 UA = {"User-Agent": "DesignRolesAU-prototype/0.1 (design job aggregator; polite daily crawl)"}
@@ -299,52 +299,76 @@ def workday(host, tenant, site, employer):
         raise
 
 
+# Our honest calling card for Workday: still browser-compatible, but says who we are and where to find us.
+BOT_UA = "Mozilla/5.0 (compatible; DesignRolesAU/1.0; +https://krustywan.github.io/designroles-au/)"
+WD_TERMS = ["design", "UX", "user experience", "research", "content design", "service design",
+            "customer experience", "CX", "insights"]
+PREV_ROLES = {}   # yesterday's published roles by id, filled in by run.py, so we only open ads that are new
+
+
 def _workday(host, tenant, site, employer):
-    """Workday's keyword search is loose, so list every posting (titles only) and filter titles ourselves."""
+    """Small employers: list every posting. Big ones: search for our terms instead, which takes far fewer requests.
+    Then open only the ads we haven't seen before; roles already on the board are reused."""
     base = f"https://{host}/wday/cxs/{tenant}/{site}"
-    hdr = {"Content-Type": "application/json", "Accept": "application/json"}
-    offset, total, posts, facets = 0, None, [], {}
-    while total is None or offset < min(total, 2000):
-        body = json.dumps({"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": ""}).encode()
+    hdr = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": BOT_UA}
+
+    def page(search, offset, facets):
+        body = json.dumps({"appliedFacets": facets, "limit": 20, "offset": offset, "searchText": search}).encode()
         d = json.loads(get(base + "/jobs", data=body, headers=hdr, tries=2))
-        if total is None:
-            total = d.get("total", 0)
-            if total > 1000 and not facets:
-                # Big global employer: narrow to Australia using the site's own country filter, then start again.
-                for f in d.get("facets", []):
-                    for g in [f] + [x for x in f.get("values", []) if "values" in x]:
-                        for v in g.get("values", []):
-                            if (v.get("descriptor") or "").strip().lower() == "australia":
-                                facets = {g.get("facetParameter") or f.get("facetParameter"): [v.get("id")]}
-                if facets:
-                    total = None
-                    continue
-        page = d.get("jobPostings", [])
-        if not page:
-            break
-        posts += page
-        offset += 20
         time.sleep(1.2)
+        return d
+
+    facets = {}
+    d = page("", 0, facets)
+    total = d.get("total", 0)
+    if total > 1000:
+        # Big global employer: narrow to Australia using the site's own country filter.
+        for f in d.get("facets", []):
+            for g in [f] + [x for x in f.get("values", []) if "values" in x]:
+                for v in g.get("values", []):
+                    if (v.get("descriptor") or "").strip().lower() == "australia":
+                        facets = {g.get("facetParameter") or f.get("facetParameter"): [v.get("id")]}
+        if facets:
+            d = page("", 0, facets)
+            total = d.get("total", 0)
+    posts = list(d.get("jobPostings", []))
+    if total <= 100:
+        for offset in range(20, total, 20):
+            posts += page("", offset, facets).get("jobPostings", [])
+    else:
+        for term in WD_TERMS:
+            for offset in (0, 20):
+                r = page(term, offset, facets)
+                got = r.get("jobPostings", [])
+                posts += got
+                if len(got) < 20 or not any(candidate(p.get("title")) for p in got):
+                    break
     seen = set()
     for p in posts:
         path = p.get("externalPath", "")
-        if path in seen or not candidate(p.get("title")):
+        if not path or path in seen or not candidate(p.get("title")):
             continue
         seen.add(path)
+        sid = f"wd-{tenant}-{path.rsplit('_', 1)[-1]}"
+        prev = PREV_ROLES.get(hashlib.md5(sid.encode()).hexdigest()[:10])
+        if prev:
+            yield dict(source="workday", source_id=sid, employer=employer, title=p.get("title", ""), url=prev["url"],
+                       location=prev.get("location", ""), description="", posted=prev.get("posted", ""),
+                       employment_type="", workplace="", salary_text="", remote_flag=None, _reuse=prev)
+            continue
         time.sleep(1.2)
         try:
-            info = json.loads(get(base + path, headers={"Accept": "application/json"})).get("jobPostingInfo", {})
+            info = json.loads(get(base + path, headers={"Accept": "application/json", "User-Agent": BOT_UA}, tries=2)).get("jobPostingInfo", {})
         except Exception:
             info = {}
         locs = [info.get("location", "")] + (info.get("additionalLocations") or [])
         yield dict(
-            source="workday", source_id=f"wd-{tenant}-{path.rsplit('_', 1)[-1]}", employer=employer,
+            source="workday", source_id=sid, employer=employer,
             title=p.get("title", ""), url=info.get("externalUrl") or f"https://{host}/en-US/{site}{path}",
             location="; ".join(l for l in locs if l) or p.get("locationsText", ""),
             description=strip_html(info.get("jobDescription", "")), posted=(info.get("startDate") or "")[:10],
             employment_type=info.get("timeType", ""), workplace="", salary_text="", remote_flag=None,
         )
-
 
 # ---------------- SAP SuccessFactors career sites (RSS search) ----------------
 def sf_rss(host, employer, locale="en_US"):
