@@ -34,6 +34,12 @@ What's next for DesignRoles AU. Tick items off as they ship; add new ones at the
 - [x] South Australian and Northern Territory Government job boards
 - [x] Chemist Warehouse, EPA Victoria, DFFH's own job board, Law Institute of Victoria (BambooHR)
 - [ ] NSW (iworkfor), ACT and Tasmanian Government boards: they block GitHub and this session, so they wait on Adzuna (above)
+- [x] Dec 12 batch added: Nearmap, hipages, Prezzee, Who Gives A Crap, Koala, Lyka, Finder, Paper Giant, Mamamia, Leonardo.Ai, CSIRO, Bendigo and Adelaide Bank
+- [ ] Dec 12 batch, not added yet:
+  - Platforms we can't read yet (only one employer each so far): WiseTech Global (Pinpoint), Lendi (Trakstar), Stake (Breezy), ubank (JobAdder), HotDoc (Employment Hero), Publicis Sapient (iCIMS)
+  - Guardian Australia uses Greenhouse, but we couldn't find its board name
+  - Careers sites that block GitHub: Domain, Temple & Webster, Aesop, Adore Beauty, Harrison.ai, Annalise.ai, QUT
+  - Careers pages that show no job platform (roles probably only on SEEK or LinkedIn, or loaded by script): Linktree, Go1, me&u, Officeworks, David Jones, ING, Spaceship, Aware Super, Cbus, UniSuper, ThinkPlace, Liquid Interactive, Humaan, UTS
 
 ## Board
 - [ ] Remember when each role was first seen, so "new this week" works
