@@ -117,7 +117,7 @@ def build(raw):
             # Already on yesterday's board: keep it as it was, unless today's taxonomy now rules it out.
             prev = dict(j["_reuse"], task=j.get("_task", ""))
             prev.pop("carried", None)
-            if T.discipline(title, prev.get("summary", "")) and prev["id"] not in {o["id"] for o in out}:
+            if T.discipline(title, prev.get("summary", "")) and still_in_scope(prev) and prev["id"] not in {o["id"] for o in out}:
                 out.append(prev)
             continue
         disc = T.discipline(title, j.get("description", ""))
@@ -191,6 +191,15 @@ def load_previous():
         return None
 
 
+def still_in_scope(j):
+    """Re-check a role kept from yesterday's board against today's location rules."""
+    if T.TITLE_OVERSEAS_RE.search(j["title"]) and not T.AU_RE.search(j["title"]):
+        return False
+    if j.get("source") in ("wa-gov", "vic-gov", "qld-gov"):
+        return True
+    return T.in_scope_location(j.get("location", ""), j.get("work_mode", ""), j.get("summary", ""))
+
+
 def carry_over(jobs, old):
     """A site that blocked us today keeps yesterday's roles, for up to 3 runs in a row, so a bad day doesn't empty it."""
     if not old:
@@ -199,6 +208,8 @@ def carry_over(jobs, old):
     for j in old.get("jobs", []):
         if j["id"] in have:
             continue
+        if not (T.discipline(j["title"], j.get("summary", "")) and still_in_scope(j)):
+            continue  # today's rules rule it out (e.g. an overseas role kept from before a rule change)
         if j.get("task") in SKIPPED:
             jobs.append(dict(j)); n += 1
         elif j.get("task") in FAILED and j.get("carried", 0) < 3:
