@@ -104,6 +104,26 @@
    "nousgroup",
    "Nous Group",
    "Consultancy"
+  ],
+  [
+   "nearmap",
+   "Nearmap",
+   "Tech"
+  ],
+  [
+   "hipagesgroup",
+   "hipages",
+   "Tech"
+  ],
+  [
+   "prezzee",
+   "Prezzee",
+   "Tech"
+  ],
+  [
+   "whogivesacrap",
+   "Who Gives A Crap",
+   "Retail"
   ]
  ],
  "lever": [
@@ -243,6 +263,11 @@
    "heidihealth.com.au",
    "Heidi Health",
    "Health"
+  ],
+  [
+   "leonardo.ai",
+   "Leonardo.Ai",
+   "Tech"
   ]
  ],
  "smartrecruiters": [
@@ -1732,6 +1757,18 @@
    "cpaaustral",
    "CPA Australia",
    "Professional services"
+  ],
+  [
+   "career10.successfactors.com",
+   "CSIRO",
+   "CSIRO",
+   "Government"
+  ],
+  [
+   "career10.successfactors.com",
+   "bendigoand",
+   "Bendigo and Adelaide Bank",
+   "Banking"
   ]
  ],
  "vic_jobtools": [
@@ -1770,6 +1807,11 @@
    "petcircle-1744336448.teamtailor.com",
    "Pet Circle",
    "Retail"
+  ],
+  [
+   "koala-1743644840.teamtailor.com",
+   "Koala",
+   "Retail"
   ]
  ],
  "taleo": [
@@ -1786,6 +1828,26 @@
    "rokt",
    "Rokt",
    "Tech"
+  ],
+  [
+   "lyka",
+   "Lyka",
+   "Retail"
+  ],
+  [
+   "finder",
+   "Finder",
+   "Tech"
+  ],
+  [
+   "papergiant",
+   "Paper Giant",
+   "Agency"
+  ],
+  [
+   "mamamia",
+   "Mamamia",
+   "Media"
   ]
  ],
  "atlassian": true
