@@ -13,7 +13,7 @@ DISCIPLINES = [
     ("Systems & DesignOps", r"design system|designops|design ops|design operations|design technologist|design engineer|ui engineer.*design"),
     ("Leadership", r"head of (design|ux|user research|design research|ux research|experience|cx|product design|service design)|design (director|manager)|director.*(design|experience)|(ux|cx|research|experience design|product design|service design|content design) (manager|director)|chief design|vp.*design"),
     ("UX, UI & product", r"\bux\b|\bui\b|experience architect|user experience|user interface|product design|interaction design|experience design|digital design|web design|app design|\bixd\b|\bdx\b|usability|accessibility (designer|specialist|lead)"),
-    ("Visual & brand", r"visual design|graphic design|brand design|motion design|illustrat|creative (lead|director|designer)|digital designer|multimedia design|presentation design|art director|communications? design|designer|design lead"),
+    ("Visual & brand", r"visual design|graphic design|brand design|motion design|illustrat|creative (lead|director|designer)|digital designer|multimedia design|presentation design|art director|communications? design|\bdesigner|\bdesign lead"),
 ]
 DISC_RE = [(name, re.compile(p, re.I)) for name, p in DISCIPLINES]
 
@@ -22,7 +22,7 @@ EXCLUDE = re.compile(
     r"interior|(?<!experience )(?<!information )architect|instructional|learning (experience )?design|curriculum|"
     r"engineer(?!.*design system)|solution design|network design|electrical|mechanical|civil|structural|hydraulic|"
     r"landscape|fashion|textile|kitchen|joinery|drafting|draftsperson|cad\b|bim\b|"
-    r"clinical|research (fellow|assistant|associate|officer|scientist|nurse|coordinator|technician|engineer|analyst)|"
+    r"clinical|medical|redesign|research (fellow|assistant|associate|officer|scientist|nurse|coordinator|technician|engineer|analyst)|"
     r"postdoc|lecturer|professor|phd|academic|scientist|laboratory|trial|"
     r"market research|data|analyst|analytics|sales|account (manager|executive)|recruit|talent|payroll|finance|"
     r"game design|level design|sound design|lighting|set design|costume|"
