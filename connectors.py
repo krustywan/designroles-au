@@ -288,6 +288,18 @@ ADZUNA_DAYS = 4         # how far back each check looks (a little more than the 
 ADZUNA_PAUSE = 2.5      # seconds between calls
 
 
+AU_CITIES = [("Sydney", "NSW"), ("Melbourne", "VIC"), ("Brisbane", "QLD"), ("Perth", "WA"), ("Adelaide", "SA"),
+             ("Canberra", "ACT"), ("Hobart", "TAS"), ("Darwin", "NT"), ("Gold Coast", "QLD"), ("Newcastle", "NSW"),
+             ("Geelong", "VIC"), ("Parramatta", "NSW"), ("Wollongong", "NSW"), ("Sunshine Coast", "QLD"), ("Launceston", "TAS")]
+
+
+def place_from_text(text):
+    """When Adzuna gives no real location, the ad's own words often do ("...a Head of Research in Melbourne").
+    Returns e.g. "Melbourne, VIC" or "Melbourne, VIC; Sydney, NSW", or "" if no city is named."""
+    found = [f"{c}, {s}" for c, s in AU_CITIES if re.search(rf"\b{c}\b", text or "", re.I)]
+    return "; ".join(found[:3])
+
+
 def company_name(n):
     """'Xero Limited' -> 'Xero', 'Acme Pty Ltd' -> 'Acme': the name employers use on their own sites, so duplicates match."""
     return re.sub(r",?\s+(?:pty\.?\s*)?(?:ltd\.?|limited)$|,?\s+pty\.?$", "", (n or "").strip(), flags=re.I).strip()
@@ -311,8 +323,9 @@ def adzuna():
             seen.add(rid)
             area = (r.get("location") or {}).get("area") or []
             place = (r.get("location") or {}).get("display_name") or ", ".join(reversed(area[1:]))
-            if re.search(r"leigh creek|moorabool", place, re.I):
-                place = ""   # Adzuna's stand-in when an ad names no real place (it isn't where the job is)
+            if re.search(r"leigh creek|moorabool", place, re.I) or place.strip().lower() == "australia":
+                # Adzuna's stand-in when it doesn't know the place (it isn't where the job is): use the city the ad names
+                place = place_from_text(strip_html(r.get("title", "")) + " " + strip_html(r.get("description", "")))
             lo, hi = r.get("salary_min"), r.get("salary_max")
             pay = ""
             if lo and str(r.get("salary_is_predicted", "1")) == "0":   # Adzuna's own salary guesses aren't shown
