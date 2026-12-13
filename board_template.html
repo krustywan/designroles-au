@@ -235,6 +235,7 @@ select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-
 .dacts .star[aria-pressed=true]{color:var(--primary)}
 .dacts #report,.dacts #share{width:52px;height:52px;padding:0;background:var(--s-c)}
 .sl{display:none}
+body.nofb .fbx{display:none!important}   /* feedback stays hidden until FEEDBACK_URL is set */
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;margin:14px 28px 0;border-top:1px solid var(--ov)}
 .facts div{padding:12px 0;border-bottom:1px solid var(--ov)}
 .facts dt{font-size:12px;font-weight:500;color:var(--on-sv)}
@@ -521,7 +522,7 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
      <a href="#/" data-nav="roles">Find roles</a>
      <a href="#/saved" data-nav="saved">Saved roles</a>
      <a href="#/about" data-nav="about">About</a>
-     <a href="#/feedback" data-nav="feedback">Feedback</a>
+     <a href="#/feedback" data-nav="feedback" class="fbx">Feedback</a>
     </nav>
    </div>
    <p class="mfoot" id="mfoot"></p>
@@ -538,6 +539,9 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const J = D.jobs;
+// Feedback only appears once FEEDBACK_URL (repository variable) points somewhere that receives it
+const FB_ON = '__FEEDBACK_URL__'.startsWith('http');
+if (!FB_ON) document.body.classList.add('nofb');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -688,7 +692,7 @@ const detail = j => {
    <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">${LINK[j.link_type] || 'View full ad'} ↗</a>
    <button class="star" data-save="${j.id}" aria-pressed="${saved.has(j.id)}" aria-label="${saved.has(j.id) ? 'Remove from saved' : 'Save role'}">${STAR}</button>
    <button class="btn" id="share" aria-label="Copy link to this role"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="sl">Copy link</span></button>
-   <button class="btn" id="report" aria-label="Report a problem with this role"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></button>
+   <button class="btn fbx" id="report" aria-label="Report a problem with this role"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg></button>
   </div>
   <dl class="facts">
    ${fact('Pay', j.pay ? j.pay.display : 'Not disclosed', !j.pay)}
@@ -1215,6 +1219,7 @@ const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches;   // to
 
 // ---------- Menu and pages (#/about, #/feedback, #/saved) ----------
 const PAGES = {'#/about': 'about', '#/feedback': 'feedback'};
+if (!FB_ON) delete PAGES['#/feedback'];   // an old feedback link lands on the roles
 const route = () => {
   const h = location.hash, page = PAGES[h], isSaved = h === '#/saved';
   const cur = page || (isSaved ? 'saved' : 'roles'), was = route.cur;
@@ -1275,7 +1280,7 @@ let navOpen = false, navTimer = 0;
 const anim = (el, frames, ms, delay = 0) => el.animate(frames, {duration: still() ? Math.min(ms, 200) : ms, delay: still() ? 0 : delay, easing: EASE, fill: 'both'});
 // Plain pixel values (no calc) so Safari and Chrome on iPhone animate the slide too
 const slide = () => still() ? 'translateX(0px)' : `translateX(${panel.offsetWidth + 100}px)`;
-$('mfoot').innerHTML = `${J.length} roles · updated ${new Date(D.generated.split(' ')[0]).toLocaleDateString('en-AU', {day: 'numeric', month: 'short'})} · <a href="#/feedback">Suggest an employer</a>`;
+$('mfoot').innerHTML = `${J.length} roles · updated ${new Date(D.generated.split(' ')[0]).toLocaleDateString('en-AU', {day: 'numeric', month: 'short'})}<span class="fbx"> · <a href="#/feedback">Suggest an employer</a></span>`;
 // The menu doesn't lock the page (on iPhone that recalculates the whole page and held up the opening slide, so the
 // panel just appeared). Instead the menu itself swallows scrolling, except inside its own list.
 const noScroll = e => { if (navOpen && !(e.target.closest('.mbody') && $('mbody').scrollHeight > $('mbody').clientHeight)) e.preventDefault(); };
