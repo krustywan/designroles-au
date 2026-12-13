@@ -288,6 +288,11 @@ ADZUNA_DAYS = 4         # how far back each check looks (a little more than the 
 ADZUNA_PAUSE = 2.5      # seconds between calls
 
 
+def company_name(n):
+    """'Xero Limited' -> 'Xero', 'Acme Pty Ltd' -> 'Acme': the name employers use on their own sites, so duplicates match."""
+    return re.sub(r",?\s+(?:pty\.?\s*)?(?:ltd\.?|limited)$|,?\s+pty\.?$", "", (n or "").strip(), flags=re.I).strip()
+
+
 def adzuna():
     app_id, app_key = os.environ.get("ADZUNA_APP_ID", "").strip(), os.environ.get("ADZUNA_APP_KEY", "").strip()
     if not (app_id and app_key):
@@ -306,12 +311,14 @@ def adzuna():
             seen.add(rid)
             area = (r.get("location") or {}).get("area") or []
             place = (r.get("location") or {}).get("display_name") or ", ".join(reversed(area[1:]))
+            if re.search(r"leigh creek|moorabool", place, re.I):
+                place = ""   # Adzuna's stand-in when an ad names no real place (it isn't where the job is)
             lo, hi = r.get("salary_min"), r.get("salary_max")
             pay = ""
             if lo and str(r.get("salary_is_predicted", "1")) == "0":   # Adzuna's own salary guesses aren't shown
                 pay = f"${int(lo):,}" + (f" - ${int(hi):,}" if hi and hi != lo else "") + " per year"
             yield dict(
-                source="adzuna", source_id=f"adz-{rid}", employer=((r.get("company") or {}).get("display_name") or "").strip(),
+                source="adzuna", source_id=f"adz-{rid}", employer=company_name((r.get("company") or {}).get("display_name")),
                 title=title, url=r.get("redirect_url", ""), location=(place + ", Australia") if place and "australia" not in place.lower() else (place or "Australia"),
                 description=strip_html(r.get("description", "")), posted=(r.get("created") or "")[:10],
                 employment_type=" ".join(x for x in (r.get("contract_time"), r.get("contract_type")) if x).replace("_", " "),

@@ -133,7 +133,8 @@ def one(item):
 # Job-ad platforms: a role hosted on one of these doesn't tell us the employer's own website
 ATS = ("myworkdayjobs", "lever.co", "ashbyhq", "greenhouse.io", "pageuppeople", "csod.com", "smartrecruiters", "oraclecloud",
        "successfactors", "livehire", "elmotalent", "silkroad", "careers.vic.gov.au", "jobs.wa.gov.au", "apsjobs", "seek.com",
-       "workable", "bamboohr", "jobvite", "icims", "taleo", "applynow", "recruitee", "teamtailor", "breezy", "jobadder")
+       "workable", "bamboohr", "jobvite", "icims", "taleo", "applynow", "recruitee", "teamtailor", "breezy", "jobadder",
+       "adzuna")   # Adzuna links go through adzuna.com.au, which says nothing about the employer
 
 
 def guess_domain(name, url):
