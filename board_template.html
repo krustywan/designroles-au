@@ -562,7 +562,8 @@ const when = j => j.posted ? ago(j.posted, 'Posted') : ago(j.first_seen, 'Added'
 const loc = j => j.location || j.states.join(', ') || 'Location not stated';
 
 // ---------- Filters ----------
-const CITY = {WA: 'Perth & WA', NSW: 'Sydney & NSW', VIC: 'Melbourne & VIC', QLD: 'Brisbane & QLD', SA: 'Adelaide & SA', ACT: 'Canberra', TAS: 'Hobart & TAS', NT: 'Darwin & NT', Remote: 'Remote'};
+// Listed A to Z by city, with Remote last (this order is used in the Location menu and search suggestions)
+const CITY = {SA: 'Adelaide & SA', QLD: 'Brisbane & QLD', ACT: 'Canberra', NT: 'Darwin & NT', TAS: 'Hobart & TAS', VIC: 'Melbourne & VIC', WA: 'Perth & WA', NSW: 'Sydney & NSW', Remote: 'Remote'};
 const FACETS = [
   {k: 'loc', title: 'Location', order: Object.keys(CITY), label: v => CITY[v] || v, get: j => [...j.states, ...((j.remote_apac || j.work_mode === 'Remote') ? ['Remote'] : [])]},
   {k: 'disc', title: 'Discipline', order: ORDER, showAll: true, get: j => [j.discipline], icon: v => `<i class="dot" style="--dd:${DISC[v]}"></i>`},
