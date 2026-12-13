@@ -300,7 +300,7 @@ def workday(host, tenant, site, employer):
 
 
 # Our honest calling card for Workday: still browser-compatible, but says who we are and where to find us.
-BOT_UA = "Mozilla/5.0 (compatible; DesignRolesAU/1.0; +https://krustywan.github.io/designroles-au/)"
+BOT_UA = "Mozilla/5.0 (compatible; DesignRolesAU/1.0; +https://designroles.au/)"
 WD_TERMS = ["design", "UX", "user experience", "research", "content design", "service design",
             "customer experience", "CX", "insights"]
 PREV_ROLES = {}   # yesterday's published roles by id, filled in by run.py, so we only open ads that are new

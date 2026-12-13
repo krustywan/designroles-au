@@ -6,7 +6,7 @@ Prints one JSON line per company, prefixed with PROBE so the log is easy to filt
 """
 import csv, json, re, sys, time, html, urllib.request, urllib.parse, urllib.error, concurrent.futures as cf
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; DesignRolesAU/0.1; +https://krustywan.github.io/designroles-au/)",
+UA = {"User-Agent": "Mozilla/5.0 (compatible; DesignRolesAU/0.1; +https://designroles.au/)",
       "Accept": "text/html,application/xhtml+xml"}
 
 SIGS = {
