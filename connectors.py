@@ -371,6 +371,26 @@ def _workday(host, tenant, site, employer):
         )
 
 # ---------------- SAP SuccessFactors career sites (RSS search) ----------------
+def split_title_location(title):
+    """'CX Strategy (Mumbai (ex Bombay), IN)' -> ('CX Strategy', 'Mumbai (ex Bombay), IN'). Brackets inside the place are kept."""
+    t = title.rstrip()
+    if not t.endswith(")"):
+        return title.strip(), ""
+    depth = 0
+    for i in range(len(t) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(t[i], 0)
+        if depth == 0:
+            return (t[:i].strip(), t[i + 1:-1].strip()) if t[:i].strip() else (title.strip(), "")
+    return title.strip(), ""
+
+
+def sf_country(loc):
+    """The two-letter country SuccessFactors puts at the end of a place ("Perth, WA, AU, 6000" -> "AU"), or "" if none.
+    WA, SA and NT are Australian states, not countries."""
+    m = re.search(r",\s*([A-Z]{2})\s*(?:,\s*[\w -]+)?$", loc or "")
+    return "" if not m or m.group(1) in ("WA", "SA", "NT") else m.group(1)
+
+
 def sf_rss(host, employer, locale="en_US"):
     seen = set()
     for kw in KEYWORDS:
@@ -382,9 +402,9 @@ def sf_rss(host, employer, locale="en_US"):
             if link in seen or not candidate(title):
                 continue
             seen.add(link)
-            m = re.match(r"(.*)\(([^()]*)\)\s*$", title)
-            loc = m.group(2) if m else ""
-            title = m.group(1).strip() if m else title
+            title, loc = split_title_location(title)
+            if sf_country(loc) not in ("", "AU"):
+                continue   # SuccessFactors names the country, e.g. "Mumbai (ex Bombay), IN": not an Australian role
             pub = it.findtext("pubDate") or ""
             try:
                 posted = time.strftime("%Y-%m-%d", time.strptime(pub[:16], "%a, %d %b %Y"))
