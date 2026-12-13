@@ -585,7 +585,7 @@ const match = (j, skip) => {
   if (skip !== 'view' && st.view === 'saved' && !saved.has(j.id)) return false;
   if (document.body.classList.contains('on-saved')) return saved.has(j.id);   // the Saved page shows every saved role
   if (skip !== 'q' && st.q && !qMatch(j, st.q)) return false;
-  if (skip !== 'loc' && st.wtxt && !(j.location + ' ' + j.states.join(' ')).toLowerCase().includes(st.wtxt.toLowerCase())) return false;
+  if (skip !== 'loc' && st.wtxt && !(j.location + ' ' + (j.location_raw || '') + ' ' + j.states.join(' ')).toLowerCase().includes(st.wtxt.toLowerCase())) return false;
   for (const f of FACETS) { const s = st.f[f.k]; if (skip !== f.k && s.size && !f.get(j).some(v => s.has(v))) return false; }
   for (const [k, , test] of TOGGLES) if (skip !== k && st.t[k] && !test(j)) return false;
   return true;
@@ -888,7 +888,7 @@ for (const [code, label] of Object.entries(CITY)) CITY_ALIASES[norm(label)] = co
 // Places mentioned in ads, e.g. "Parramatta", "East Perth", "Docklands"
 const PLACES = (() => {
   const m = new Map(), skip = /^(australia|au|nsw|vic|qld|wa|sa|act|tas|nt|remote|hybrid|various|multiple locations|location not stated|.*\d{4}.*)$/i;
-  for (const j of J) for (let part of (j.location || '').split(/[,;|/]| - /)) {
+  for (const j of J) for (let part of (j.location_raw || j.location || '').split(/[,;|/]| - /)) {   // the ad's own wording, so suburbs can be searched
     part = part.replace(/\b(NSW|VIC|QLD|WA|SA|ACT|TAS|NT|AU|Australia)\b/g, '').replace(/\s+/g, ' ').trim();
     if (part.length < 3 || skip.test(part) || CITY_ALIASES[norm(part)]) continue;
     const k = norm(part); if (!m.has(k)) m.set(k, {label: part, n: 0}); m.get(k).n++;

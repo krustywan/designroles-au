@@ -1,4 +1,4 @@
-import json, os, sys
+import json, os, sys, re
 import seo_pages
 d = json.load(open("jobs.json"))
 # Safety net: if a run finds almost nothing (a site outage, a block), stop here so yesterday's board stays up.
@@ -115,7 +115,8 @@ ROLE_CSS = ("body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b;
 urls = [(BASE + "/", d["generated"][:10])]
 for j in d["jobs"]:
     states = [s for s in (j.get("states") or []) if s in STATE]
-    city = (j.get("location") or "").split(",")[0].strip()
+    m = re.match(r"^([A-Za-z .'-]+), (NSW|VIC|QLD|WA|SA|ACT|TAS|NT)$", j.get("location") or "")
+    city = m.group(1) if m else ""   # a single "City, STATE" only (not "Multiple locations" or a bare state)
     remote = j.get("work_mode") == "Remote" or j.get("remote_apac")
     places = [{"@type": "Place", "address": {"@type": "PostalAddress", **({"addressLocality": city} if city and city.lower() not in ("remote", "australia") else {}),
                                               "addressRegion": s, "addressCountry": "AU"}} for s in states] or \

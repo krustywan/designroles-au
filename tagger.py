@@ -264,3 +264,74 @@ def summary(desc, n=420):
     if len(out) > n:
         out = out[:n][: out[:n].rfind(" ")] + "…"
     return out
+
+
+# ---------- One location format for the board: "City, STATE" ----------
+# Ads write places dozens of ways ("Sydney - Australia - Sydney, 2000 Australia", "VIC- Melbourne CBD",
+# "Cremorne, Victoria, AU", "Australia|Osborne (SA)"). The board shows each as "City, STATE": suburbs become their
+# city, and postcodes, street addresses and "AU" are dropped. The ad's own wording is kept as location_raw for search.
+CITIES = {"Sydney": "NSW", "Melbourne": "VIC", "Brisbane": "QLD", "Perth": "WA", "Adelaide": "SA", "Canberra": "ACT",
+          "Hobart": "TAS", "Darwin": "NT", "Gold Coast": "QLD", "Sunshine Coast": "QLD", "Newcastle": "NSW",
+          "Wollongong": "NSW", "Geelong": "VIC", "Ballarat": "VIC", "Bendigo": "VIC", "Townsville": "QLD", "Cairns": "QLD",
+          "Toowoomba": "QLD", "Maryborough": "QLD", "Launceston": "TAS", "Burnie": "TAS", "Bunbury": "WA",
+          "Albany": "WA", "Geraldton": "WA", "Kalgoorlie": "WA", "Whyalla": "SA", "Alice Springs": "NT", "Albury": "NSW",
+          "Wagga Wagga": "NSW", "Orange": "NSW", "Dubbo": "NSW", "Port Macquarie": "NSW", "Coffs Harbour": "NSW"}
+SUBURBS = {  # suburb -> its city
+    "Sydney": ["The Rocks", "Barangaroo", "Alexandria", "Parramatta", "North Sydney", "Macquarie Park", "Pyrmont", "Ultimo",
+               "Surry Hills", "Chatswood", "Redfern", "Haymarket", "Eveleigh", "St Leonards", "Rhodes", "Gadigal",
+               "Sydney Olympic Park", "Norwest", "Mascot", "Waterloo", "Darlinghurst", "Bondi"],
+    "Melbourne": ["Cremorne", "Docklands", "South Melbourne", "Southbank", "Chadstone", "Preston", "Richmond", "Collingwood",
+                  "Fitzroy", "Carlton", "Bundoora", "Burwood", "Hawthorn", "Box Hill", "Clayton", "St Kilda",
+                  "Port Melbourne", "Abbotsford", "Brunswick", "Footscray", "Wurundjeri", "Parkville", "Collins Square"],
+    "Brisbane": ["Fortitude Valley", "South Brisbane", "Spring Hill", "Milton", "Newstead", "Bowen Hills", "Woolloongabba", "Herston"],
+    "Perth": ["East Perth", "West Perth", "Northbridge", "Subiaco", "Fremantle", "Joondalup", "Claremont", "Crawley",
+              "Osborne Park", "Bentley", "Welshpool", "Malaga", "Murdoch", "Nedlands"],
+    "Adelaide": ["Osborne", "Mawson Lakes", "Bowden", "Kent Town", "Roseworthy", "Urrbrae", "Tonsley", "Lot Fourteen"],
+    "Canberra": ["Deakin", "Woden", "Barton", "Bruce", "Belconnen", "Tuggeranong", "Phillip", "Fyshwick", "Parkes", "Civic"],
+    "Hobart": ["Sandy Bay", "Battery Point"],
+    "Darwin": ["Palmerston", "Casuarina"],
+}
+_SUB = {s: c for c, ss in SUBURBS.items() for s in ss}
+# Longest names first, so "Osborne Park" is found before "Osborne" and "North Sydney" before "Sydney"
+_NAMES = sorted(list(_SUB) + list(CITIES), key=len, reverse=True)
+_NAME_RE = re.compile(r"\b(" + "|".join(re.escape(n) for n in _NAMES) + r")\b", re.I)
+_CASE = {n.lower(): n for n in _NAMES}
+MULTI = "Multiple locations"
+
+
+def display_location(raw, states=None, remote=False):
+    """One place, or a few, as "City, STATE"; "Remote, Australia" for remote roles with no city."""
+    raw = (raw or "").strip()
+    if raw.startswith(MULTI) or raw.startswith("Australia · "):
+        return raw   # already tidied (a role kept from an earlier run)
+    found = []
+    for m in _NAME_RE.finditer(raw.replace("_", " ")):
+        name = _CASE[m.group(1).lower()]
+        city = _SUB.get(name, name)
+        place = f"{city}, {CITIES[city]}"
+        if place not in found:
+            found.append(place)
+    if not found:
+        # An unknown town: the first word that isn't a state, "Australia", a postcode or office jargon
+        st_words = r"nsw|vic|qld|wa|sa|act|tas|nt|new south wales|victoria|queensland|western australia|south australia|tasmania|northern territory|australian capital territory"
+        for part in re.split(r"[;|,/–()]| - ", raw):
+            p = re.sub(r"\b(?:hq|cbd|metro(?:politan)? area|support office|head office|office|region|regional|greater|various|anywhere in)\b|\d+", " ", part, flags=re.I)
+            p = re.sub(r"\s+", " ", p).strip(" -")
+            if len(p) > 2 and not re.fullmatch(rf"(?:australia|aus|au|remote|hybrid|flexible|{st_words})", p, re.I):
+                st = states_of(raw) or (states or [])
+                if st:
+                    found.append(f"{p.title()}, {st[0]}")
+                break
+    if not found:
+        st = [s for s in (states or states_of(raw)) if s]
+        if remote or re.search(r"\bremote\b", raw, re.I):
+            return "Remote, Australia" + (f" ({', '.join(st)})" if st else "")
+        if len(st) == 1:
+            return st[0]
+        if len(st) > 1:
+            return f"{MULTI} ({', '.join(st)})"
+        return raw or "Australia"
+    if len(found) > 3:
+        st = sorted({p.split(", ")[1] for p in found} | set(states or []) | set(states_of(raw)))
+        return f"{MULTI} ({', '.join(st)})"
+    return "; ".join(found)

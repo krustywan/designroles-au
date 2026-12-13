@@ -182,7 +182,7 @@ def build(raw):
             title=title, employer=j["employer"], sector=j.get("sector", ""),
             discipline=disc, seniority=T.seniority(title, desc),
             people_leader=T.people_leader(title, desc),
-            location=j["location"] or ", ".join(st), states=st,
+            location=j["location"] or ", ".join(st), location_raw=j["location"] or "", states=st,
             remote_apac=(mode == "Remote" and not st),
             work_mode=mode, employment=T.employment(j.get("employment_type", ""), title, desc),
             pay=p, via_recruiter=T.via_recruiter(j["employer"], desc),
@@ -274,6 +274,10 @@ if __name__ == "__main__":
     jobs = build(raw)
     perth = time.gmtime(time.time() + 8 * 3600)  # GitHub's computers run on UTC; the board shows Perth time
     carry_over(jobs, old)
+    for j in jobs:   # one format everywhere: "City, STATE" (the ad's own wording stays in location_raw, for search)
+        raw = j.get("location_raw") or j.get("location") or ""
+        j["location_raw"] = raw
+        j["location"] = T.display_location(raw, j.get("states"), remote=bool(j.get("remote_apac")))
     remember_first_seen(jobs, time.strftime("%Y-%m-%d", perth), old)
     summarise.add_summaries(jobs, DESCS, PREV_AI, log)
     jobs.sort(key=lambda x: x["posted"] or x["first_seen"] or "", reverse=True)
