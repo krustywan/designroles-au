@@ -3,6 +3,36 @@ d = json.load(open("jobs.json"))
 # Safety net: if a run finds almost nothing (a site outage, a block), stop here so yesterday's board stays up.
 if d["count"] < 5:
     sys.exit(f"Only {d['count']} roles found - not publishing. Check the 'Scrape the job sites' step log.")
+# ---------- Safety: everything below comes from other people's websites, so clean it before publishing ----------
+import re as _re
+# A link to an ad must be an ordinary web address. Anything else (e.g. "javascript:") could run code on our site.
+d["jobs"] = [j for j in d["jobs"] if _re.match(r"https?://", str(j.get("url") or ""), _re.I)]
+d["count"] = len(d["jobs"])
+
+
+def clean_svg(path):
+    """SVG logos are downloaded from employers' sites. An SVG can carry scripts that would run on our address if someone
+    opened the file directly, so strip scripts, event handlers, embedded HTML and script links."""
+    try:
+        s = open(path, encoding="utf8", errors="ignore").read()
+    except OSError:
+        return
+    c = _re.sub(r"<script\b.*?(</script\s*>|$)", "", s, flags=_re.I | _re.S)
+    c = _re.sub(r"<foreignObject\b.*?(</foreignObject\s*>|$)", "", c, flags=_re.I | _re.S)
+    c = _re.sub(r"<(iframe|embed|object|handler|listener)\b[^>]*>", "", c, flags=_re.I)
+    c = _re.sub(r"\s+on[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", c, flags=_re.I)
+    c = _re.sub(r"(href|xlink:href)\s*=\s*([\"'])\s*(?:javascript|data|vbscript):[^\"']*\2", "", c, flags=_re.I)
+    c = _re.sub(r"<!ENTITY[^>]*>", "", c, flags=_re.I)
+    if c != s:
+        open(path, "w", encoding="utf8").write(c)
+
+
+for folder in ("logos", "assets"):
+    for root, _, files in os.walk(folder):
+        for f in files:
+            if f.lower().endswith(".svg"):
+                clean_svg(os.path.join(root, f))
+
 # Attach a logo to each role when we have one for that employer (see fetch_logos.py).
 domains = {k: v for k, v in json.load(open("employer_domains.json")).items() if not k.startswith("_")}
 if os.path.exists("logos/guessed_domains.json"):   # websites fetch_logos.py worked out for employers not mapped yet
