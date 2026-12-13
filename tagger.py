@@ -334,4 +334,4 @@ def display_location(raw, states=None, remote=False):
     if len(found) > 3:
         st = sorted({p.split(", ")[1] for p in found} | set(states or []) | set(states_of(raw)))
         return f"{MULTI} ({', '.join(st)})"
-    return "; ".join(found)
+    return "; ".join(sorted(found))   # A to Z, so the same cities always read the same way
