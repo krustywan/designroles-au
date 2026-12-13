@@ -58,7 +58,8 @@ MENU_HEAD = '<link rel="stylesheet" href="/assets/menu.css"><script src="/assets
 
 def menu(current, d):
     """The board's menu button and panel, for every static page. `current` marks the section you're in."""
-    links = [("roles", "/", "Find roles"), ("saved", "/#/saved", "Saved roles"), ("jobs", "/jobs/", "Browse jobs"), ("about", "/about/", "About")]
+    # The /jobs/ landing pages aren't in the menu: they're for search engines, reached from the footer and links
+    links = [("roles", "/", "Find roles"), ("saved", "/#/saved", "Saved roles"), ("about", "/about/", "About")]
     items = "".join(f'<a href="{u}"{" aria-current=\"page\"" if k == current else ""}>{n}</a>' for k, u, n in links)
     return f"""<div class="menu" id="menu" hidden>
  <div class="mshade" id="mshade"></div>
@@ -93,7 +94,7 @@ def build(d, BASE, LIVE, head, e):
     updated = _date(today)
     urls = []
 
-    def page(path, title, desc, crumbs, body, ld, index=True, section="jobs"):
+    def page(path, title, desc, crumbs, body, ld, index=True, section="roles"):   # landing pages count as "Find roles"
         os.makedirs(path, exist_ok=True)
         rel = path.strip("/") + "/"
         meta = head(title, desc, rel)
