@@ -53,6 +53,27 @@ LOGO = ('<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><def
         '<rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>')
 
 
+MENU_HEAD = '<link rel="stylesheet" href="/assets/menu.css"><script src="/assets/menu.js" defer></script>'
+
+
+def menu(current, d):
+    """The board's menu button and panel, for every static page. `current` marks the section you're in."""
+    links = [("roles", "/", "Find roles"), ("saved", "/#/saved", "Saved roles"), ("jobs", "/jobs/", "Browse jobs"), ("about", "/about/", "About")]
+    items = "".join(f'<a href="{u}"{" aria-current=\"page\"" if k == current else ""}>{n}</a>' for k, u, n in links)
+    return f"""<div class="menu" id="menu" hidden>
+ <div class="mshade" id="mshade"></div>
+ <div class="mpanel" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+  <svg class="mcurve" aria-hidden="true" preserveAspectRatio="none"><path id="mcurve"/></svg>
+  <div class="mtop"></div>
+  <div class="mbody" id="mbody">
+   <div><p class="mlabel">Navigation</p><nav class="mlist" aria-label="Main">{items}</nav></div>
+   <p class="mfoot" id="mfoot">{d['count']} roles · updated {_date(d['generated'][:10])}</p>
+  </div>
+ </div>
+</div>
+<button class="burger" id="burger" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span class="lines" aria-hidden="true"><i></i><i></i></span></button>"""
+
+
 def _in_place(j, code):
     return (j.get("remote_apac") or j.get("work_mode") == "Remote") if code == "Remote" else code in (j.get("states") or [])
 
@@ -72,7 +93,7 @@ def build(d, BASE, LIVE, head, e):
     updated = _date(today)
     urls = []
 
-    def page(path, title, desc, crumbs, body, ld, index=True):
+    def page(path, title, desc, crumbs, body, ld, index=True, section="jobs"):
         os.makedirs(path, exist_ok=True)
         rel = path.strip("/") + "/"
         meta = head(title, desc, rel)
@@ -86,8 +107,9 @@ def build(d, BASE, LIVE, head, e):
 <title>{e(title)} · DesignRoles AU</title>
 {meta}
 <script type="application/ld+json">{graph}</script>
-<style>{CSS}</style></head><body>
+<style>{CSS}</style>{MENU_HEAD}</head><body>
 <header><a href="/">{LOGO}DesignRoles AU</a></header>
+{menu(section, d)}
 <main><nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>
 {body}
 <p class="fine">DesignRoles AU is a free, independent board of design, research and content jobs in Australia, updated every morning from employers' own careers sites and government job boards. Always apply through the employer's original ad.</p>
@@ -208,7 +230,7 @@ def build(d, BASE, LIVE, head, e):
          f"""<h1>All live roles</h1>
 <p class="lede"><strong>{len(allr)}</strong> design, research and content roles in Australia, newest first. Updated {updated}. <a href="/jobs/">Browse by discipline or location</a>.</p>
 {role_list(allr)}""",
-         [{"@type": "CollectionPage", "name": "All design, research and content roles", "url": f"{BASE}/roles/", "dateModified": today, "mainEntity": item_list(allr)}])
+         [{"@type": "CollectionPage", "name": "All design, research and content roles", "url": f"{BASE}/roles/", "dateModified": today, "mainEntity": item_list(allr)}], section="roles")
 
     # ---------- /about/ with FAQ ----------
     faq = [
@@ -229,7 +251,7 @@ def build(d, BASE, LIVE, head, e):
 <dl class="faq">{"".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in faq)}</dl>
 <p><a href="/jobs/">Browse jobs by discipline or location</a></p>""",
          [{"@type": "AboutPage", "name": "About DesignRoles AU", "url": f"{BASE}/about/"},
-          {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}])
+          {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}], section="about")
 
     # ---------- links for the board's footer, readable without JavaScript ----------
     fd = " · ".join(f'<a href="/jobs/{s}/">{e(n)}</a>' for s, (n, c) in disc_counts.items() if c)

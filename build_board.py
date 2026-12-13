@@ -1,4 +1,5 @@
 import json, os, sys
+import seo_pages
 d = json.load(open("jobs.json"))
 # Safety net: if a run finds almost nothing (a site outage, a block), stop here so yesterday's board stays up.
 if d["count"] < 5:
@@ -140,7 +141,8 @@ for j in d["jobs"]:
 <title>{e(j['title'])} at {e(j['employer'])} · DesignRoles AU</title>
 {head(f"{j['title']} at {j['employer']}", desc, f"roles/{j['id']}.html")}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
-<style>{ROLE_CSS}</style></head><body>
+<style>{ROLE_CSS}</style>{seo_pages.MENU_HEAD if LIVE else ""}</head><body>
+{seo_pages.menu("roles", d) if LIVE else ""}
 <header><a href="../" style="display:inline-flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</a></header>
 <main><p class="k">{e(j.get('discipline'))}{' · via a recruiter' if j.get('via_recruiter') else ''}</p>
 <h1>{e(j['title'])}</h1><p class="e">{e(j['employer'])} · {e(loc)}</p>
@@ -154,7 +156,6 @@ for j in d["jobs"]:
     urls.append((f"{BASE}/roles/{j['id']}.html", posted))
 
 # ---------- Landing pages, About and the list of all roles (see seo_pages.py) ----------
-import seo_pages
 extra, browse = seo_pages.build(d, BASE, LIVE, head, e)
 urls[1:1] = extra   # after the home page, before the role pages
 home = open("board.html").read().replace("<!--BROWSE-->", browse, 1)   # read first: opening to write empties the file

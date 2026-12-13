@@ -1,0 +1,32 @@
+/* The board's menu (copied from board_template.html) for the static pages: landing pages, About, all roles, role pages */
+.menu{position:fixed;inset:0;z-index:100;color-scheme:dark;color:#fff;overflow:hidden}
+.menu[hidden]{display:none}
+.mshade{position:absolute;inset:0;background:rgba(6,3,14,.5)}
+.mpanel{outline:none;position:absolute;top:0;right:0;height:100%;width:min(520px,100vw);background:#150d28;display:flex;flex-direction:column;will-change:transform}
+.mcurve{position:absolute;top:0;right:calc(100% - 1px);width:100px;height:100%;overflow:visible;pointer-events:none}
+.mcurve path{fill:#150d28}
+.mtop{height:96px}
+@media(max-width:899px){.mtop{height:64px}}
+@property --b1{syntax:'<color>';inherits:true;initial-value:#6b38fb}
+@property --b2{syntax:'<color>';inherits:true;initial-value:#a63ad8}
+.burger{position:absolute;top:0;right:0;margin:20px;z-index:101;width:80px;height:80px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 30px #12004a59;transition:--b1 .9s,--b2 .9s,transform .3s cubic-bezier(.2,.75,.2,1)}
+body{--b1:#6b38fb;--b2:#a63ad8}
+@media(hover:hover){.burger:hover{transform:scale(1.06)}}
+.burger{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.burger.pinned{position:fixed}
+.burger:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lines{position:relative;width:32px;height:14px;display:block}
+.lines i{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.76,0,.24,1),top .45s cubic-bezier(.76,0,.24,1)}
+.lines i:first-child{top:2px}.lines i:last-child{top:10px}
+.is-x .lines i{top:6px}.is-x .lines i:first-child{transform:rotate(45deg)}.is-x .lines i:last-child{transform:rotate(-45deg)}
+@media(max-width:899px){.burger{width:56px;height:56px;margin:12px 12px}.lines{width:24px;height:12px}.lines i:last-child{top:8px}.is-x .lines i{top:5px}}
+.mbody{flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,6vh,72px) clamp(28px,5vw,80px) 36px}
+.mlabel{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b4aec2;border-bottom:1px solid #ffffff2e;padding-bottom:12px;margin:0 0 28px}
+.mlist{display:grid;gap:6px}
+.mlist a{position:relative;display:flex;align-items:center;color:#fff;text-decoration:none;font-size:clamp(36px,4.2vw,52px);font-weight:600;letter-spacing:-.035em;line-height:1.15;padding:4px 0}
+.mlist a::before{content:"";position:absolute;left:-26px;width:10px;height:10px;border-radius:50%;background:#b9a2ff;transform:scale(0);transition:transform .35s cubic-bezier(.76,0,.24,1)}
+.mlist a:hover::before,.mlist a:focus-visible::before{transform:scale(.6)}
+.mlist a[aria-current=page]::before{transform:scale(1)}
+.mfoot{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:#b4aec2;margin-top:40px}
+.mfoot a{color:#fff;text-decoration:none}.mfoot a:hover{text-decoration:underline}
+.burger{position:absolute}
