@@ -66,6 +66,8 @@ def tasks():
             t.append((key.replace("_", "-"), "Government", fn))
     if SRC.get("remotive"):
         t.append(("remotive", "Remote", C.remotive))
+    if os.environ.get("ADZUNA_APP_ID") and os.environ.get("ADZUNA_APP_KEY"):
+        t.append(("adzuna", "", C.adzuna))
     return t
 
 
@@ -111,6 +113,7 @@ SKIPPED = set()  # sources deliberately not read this run
 
 def build(raw):
     out, seen = [], set()
+    raw = sorted(raw, key=lambda j: j.get("source") == "adzuna")   # Adzuna last: the employer's own ad wins a duplicate
     for j in raw:
         title = re.sub(r"\s+", " ", j["title"]).strip()
         if j.get("_reuse"):
@@ -152,7 +155,8 @@ def build(raw):
                for e, t, src in seen):
             continue
         seen.add((emp_key, t_key, j["source"]))
-        url, link_type = C.resolve_link(j)
+        # Adzuna roles must link through Adzuna's own redirect_url (its terms), so it isn't checked or rewritten
+        url, link_type = (j["url"], "ad") if j["source"] == "adzuna" else C.resolve_link(j)
         if re.search(r"internalcareers|internaljobs|/internal", url, re.I):
             continue  # staff-only job boards: not open to the public
         time.sleep(0.3)

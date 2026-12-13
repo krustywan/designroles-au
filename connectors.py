@@ -278,6 +278,48 @@ def remotive():
         )
 
 
+# ---------------- Adzuna (job search API: recruiter ads and boards that block GitHub, e.g. NSW, ACT, Tasmania) ----------------
+# Free developer key from developer.adzuna.com, saved as the GitHub secrets ADZUNA_APP_ID and ADZUNA_APP_KEY.
+# Adzuna's terms: link to the ad through its redirect_url, and label its roles "Jobs by Adzuna" (the board does this).
+ADZUNA_PAGES = 4        # up to 50 roles a page, newest first, per keyword
+ADZUNA_PAUSE = 2.5      # seconds between calls, to stay well inside the free key's per-minute limit
+
+
+def adzuna():
+    app_id, app_key = os.environ.get("ADZUNA_APP_ID", "").strip(), os.environ.get("ADZUNA_APP_KEY", "").strip()
+    if not (app_id and app_key):
+        return   # not set up yet: the source simply finds nothing
+    seen = set()
+    for kw in KEYWORDS:
+        for page in range(1, ADZUNA_PAGES + 1):
+            q = urllib.parse.urlencode({"app_id": app_id, "app_key": app_key, "what": kw, "results_per_page": 50,
+                                        "max_days_old": 30, "sort_by": "date", "content-type": "application/json"})
+            d = get_json(f"https://api.adzuna.com/v1/api/jobs/au/search/{page}?{q}", headers={"Accept": "application/json", "User-Agent": BOT_UA}, tries=2)
+            time.sleep(ADZUNA_PAUSE)
+            res = d.get("results") or []
+            for r in res:
+                title = strip_html(r.get("title", "")).strip()
+                rid = str(r.get("id", ""))
+                if not rid or rid in seen or not candidate(title):
+                    continue
+                seen.add(rid)
+                area = (r.get("location") or {}).get("area") or []
+                place = (r.get("location") or {}).get("display_name") or ", ".join(reversed(area[1:]))
+                lo, hi = r.get("salary_min"), r.get("salary_max")
+                pay = ""
+                if lo and str(r.get("salary_is_predicted", "1")) == "0":   # Adzuna's own salary guesses aren't shown
+                    pay = f"${int(lo):,}" + (f" - ${int(hi):,}" if hi and hi != lo else "") + " per year"
+                yield dict(
+                    source="adzuna", source_id=f"adz-{rid}", employer=((r.get("company") or {}).get("display_name") or "").strip(),
+                    title=title, url=r.get("redirect_url", ""), location=(place + ", Australia") if place and "australia" not in place.lower() else (place or "Australia"),
+                    description=strip_html(r.get("description", "")), posted=(r.get("created") or "")[:10],
+                    employment_type=" ".join(x for x in (r.get("contract_time"), r.get("contract_type")) if x).replace("_", " "),
+                    workplace="", salary_text=pay, remote_flag=None,
+                )
+            if len(res) < 50:
+                break
+
+
 KEYWORDS = ["designer", "design", "user experience", "UX", "researcher", "service design",
             "customer experience", "content design", "CX", "human centred", "experience architect",
             "insights", "improvement", "behavioural", "content operations"]

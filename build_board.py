@@ -144,7 +144,8 @@ for j in d["jobs"]:
 <h1>{e(j['title'])}</h1><p class="e">{e(j['employer'])} · {e(loc)}</p>
 <dl>{fact('Pay', p['display'] if p else '')}{fact('Work mode', j.get('work_mode'))}{fact('Work type', j.get('employment'))}{fact('Seniority', j.get('seniority'))}{fact('Posted', posted)}</dl>
 <p>{e(j.get('summary') or '')}</p>
-<p><a class="btn" href="{e(j['url'])}" rel="noopener">View the full ad on {e(j['employer'])}'s site</a><a class="all" href="../#role={j['id']}">See it on the board</a></p>
+{'<p class="fine"><a href="https://www.adzuna.com.au/" rel="noopener">Jobs</a> by Adzuna</p>' if j.get('source') == 'adzuna' else ''}
+<p><a class="btn" href="{e(j['url'])}" rel="noopener">{'View the full ad' if j.get('source') == 'adzuna' else f"View the full ad on {e(j['employer'])}'s site"}</a><a class="all" href="../#role={j['id']}">See it on the board</a></p>
 <p class="fine">DesignRoles AU lists design, research and content roles from Australian employers' own careers sites, updated every morning. Always apply through the employer's original ad.</p>
 </main></body></html>"""
     open(f"roles/{j['id']}.html", "w").write(body)

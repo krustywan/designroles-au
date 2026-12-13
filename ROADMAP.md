@@ -12,7 +12,7 @@ What's next for DesignRoles AU. Tick items off as they ship; add new ones at the
 6. Apply for the Adzuna API key now that the site has an address.
 
 ## First things after launch
-- [ ] **Adzuna feed** for recruiter roles and the states that block GitHub (NSW, ACT, Tasmania). Adzuna's free developer key needs the site's public web address, so sign up once the board is live at its launch address, then add the app ID and key as GitHub secrets `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Its terms require a "Jobs by Adzuna" label on every role it supplies, with "Jobs" linking to Adzuna. Show only roles we don't already have direct from the employer, clearly marked.
+- [ ] **Adzuna feed** (connector built Dec 13, switched on once the `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` secrets are added) for recruiter roles and the states that block GitHub (NSW, ACT, Tasmania). Adzuna's free developer key needs the site's public web address, so sign up once the board is live at its launch address, then add the app ID and key as GitHub secrets `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Its terms require a "Jobs by Adzuna" label on every role it supplies, with "Jobs" linking to Adzuna. Show only roles we don't already have direct from the employer, clearly marked.
 
 ## More sources
 - [ ] Connectors still needed: WA Health jobs, Dayforce (QLD Country Bank), SBS, ReadyTech (currentjobs), UKG/Workforce Ready, Airswift

@@ -37,6 +37,8 @@ jobs:
       - name: Scrape the job sites
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: turns on AI summaries
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}           # optional: adds roles from Adzuna's job search
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           SKIP_WORKDAY: ${{ github.event_name != 'schedule' && '1' || '' }}  # Workday is read by the morning run only
         run: python run.py
 
