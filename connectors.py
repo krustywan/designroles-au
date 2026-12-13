@@ -293,6 +293,9 @@ AU_CITIES = [("Sydney", "NSW"), ("Melbourne", "VIC"), ("Brisbane", "QLD"), ("Per
              ("Geelong", "VIC"), ("Parramatta", "NSW"), ("Wollongong", "NSW"), ("Sunshine Coast", "QLD"), ("Launceston", "TAS")]
 
 
+NO_PLACE = "Australia · location not stated"   # an Adzuna ad that names no city: say so, rather than look nationwide
+
+
 def place_from_text(text):
     """When Adzuna gives no real location, the ad's own words often do ("...a Head of Research in Melbourne").
     Returns e.g. "Melbourne, VIC" or "Melbourne, VIC; Sydney, NSW", or "" if no city is named."""
@@ -332,7 +335,7 @@ def adzuna():
                 pay = f"${int(lo):,}" + (f" - ${int(hi):,}" if hi and hi != lo else "") + " per year"
             yield dict(
                 source="adzuna", source_id=f"adz-{rid}", employer=company_name((r.get("company") or {}).get("display_name")),
-                title=title, url=r.get("redirect_url", ""), location=(place + ", Australia") if place and "australia" not in place.lower() else (place or "Australia"),
+                title=title, url=r.get("redirect_url", ""), location=(place + ", Australia") if place and "australia" not in place.lower() else (place or NO_PLACE),
                 description=strip_html(r.get("description", "")), posted=(r.get("created") or "")[:10],
                 employment_type=" ".join(x for x in (r.get("contract_time"), r.get("contract_type")) if x).replace("_", " "),
                 workplace="", salary_text=pay, remote_flag=None,

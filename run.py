@@ -230,10 +230,9 @@ def carry_over(jobs, old):
         if not (T.discipline(j["title"], j.get("summary", "")) and still_in_scope(j)):
             continue  # today's rules rule it out (e.g. an overseas role kept from before a rule change)
         if j.get("source") == "adzuna":
-            if (j.get("location") or "Australia") == "Australia":   # kept from before the ad's own city was read
+            if (j.get("location") or "Australia") in ("Australia", C.NO_PLACE):   # kept from before the ad's own city was read
                 where = C.place_from_text(j["title"] + " " + (j.get("summary") or ""))
-                if where:
-                    j = dict(j, location=where, states=T.states_of(where))
+                j = dict(j, location=where or C.NO_PLACE, states=T.states_of(where) if where else [])
             age = (time.time() - time.mktime(time.strptime((j.get("posted") or j.get("first_seen") or "2000-01-01")[:10], "%Y-%m-%d"))) / 86400
             k = (re.sub(r"[^a-z0-9]", "", C.company_name(j["employer"]).lower())[:12], re.sub(r"[^a-z0-9]", "", j["title"].lower()))
             if age <= 30 and k not in keys:
