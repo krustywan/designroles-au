@@ -139,7 +139,7 @@ for j in d["jobs"]:
 {head(f"{j['title']} at {j['employer']}", desc, f"roles/{j['id']}.html")}
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")}</script>
 <style>{ROLE_CSS}</style></head><body>
-<header><a href="../">DesignRoles AU</a></header>
+<header><a href="../" style="display:inline-flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</a></header>
 <main><p class="k">{e(j.get('discipline'))}{' · via a recruiter' if j.get('via_recruiter') else ''}</p>
 <h1>{e(j['title'])}</h1><p class="e">{e(j['employer'])} · {e(loc)}</p>
 <dl>{fact('Pay', p['display'] if p else '')}{fact('Work mode', j.get('work_mode'))}{fact('Work type', j.get('employment'))}{fact('Seniority', j.get('seniority'))}{fact('Posted', posted)}</dl>

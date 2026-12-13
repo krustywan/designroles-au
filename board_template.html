@@ -71,6 +71,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .top{display:flex;align-items:center;gap:10px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
 .brand svg{width:24px;height:24px}
+a.brand{color:inherit;text-decoration:none;border-radius:8px}
+a.brand:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .proto{font-size:12px;font-weight:500;border:1px solid #ffffff59;border-radius:999px;padding:1px 9px;color:#fff}
 .navlink{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:#fff;font-weight:500;padding:8px 14px;border-radius:999px}
 .navlink:hover{background:#ffffff1a}
@@ -101,9 +103,6 @@ h1 span{display:inline-block;background:linear-gradient(90deg,#e7b6ff 0%,#f3e2ff
 .xin[hidden]{display:none}
 .sep{flex:none;width:1px;align-self:stretch;margin:8px 4px;background:#dcdce1}
 .gobtn{min-width:120px}
-.fbtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:60px;padding:0 22px;border-radius:999px;border:1px solid #ffffff59;background:#0000002e;color:#fff;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
-.fbtn:hover,.fbtn[aria-expanded=true]{background:#00000047}
-.fbtn .n{background:#fff;color:#18181b;border-radius:999px;font-size:12px;font-weight:700;padding:0 7px;line-height:20px}
 .sug{position:absolute;z-index:45;top:calc(100% + 14px);left:0;width:max(100%,340px);max-width:calc(100vw - 32px);margin:0;padding:6px;list-style:none;background:var(--s-lowest);color:var(--on-s);border-radius:16px;box-shadow:0 18px 50px #0006;max-height:min(380px,60vh);overflow:auto}
 .sug[hidden]{display:none}
 .sug .grp{font-size:12px;font-weight:600;color:var(--on-sv);padding:10px 12px 4px;letter-spacing:.01em}
@@ -127,7 +126,7 @@ h1 span{display:inline-block;background:linear-gradient(90deg,#e7b6ff 0%,#f3e2ff
 .dd .n{background:var(--primary);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;line-height:18px}
 .dd.tgl::after{display:none}
 .clr{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;padding:8px 6px}
-.pop{position:absolute;z-index:40;width:320px;max-width:calc(100vw - 32px);background:var(--s-lowest);color:var(--on-s);border-radius:18px;box-shadow:0 18px 50px #0006;padding:8px 8px 0}
+.pop{position:absolute;z-index:40;width:320px;max-width:calc(100vw - 32px);background:var(--s-lowest);color:var(--on-s);border:1px solid var(--outline);border-radius:18px;box-shadow:0 18px 50px #0006;padding:8px 8px 0;opacity:1}
 .pop[hidden]{display:none}
 .pop .opts{max-height:min(360px,55vh);overflow:auto;padding:4px 4px 8px;overscroll-behavior:contain}
 .pfoot{display:flex;justify-content:space-between;gap:8px;padding:10px 4px 12px;border-top:1px solid var(--ov)}
@@ -330,7 +329,6 @@ dialog.sdrawer::backdrop{background:rgba(6,3,14,.5)}
   .fld{padding-left:16px;min-height:56px}
   .sep{width:auto;height:1px;margin:0 16px;align-self:auto}
   .gobtn{width:100%;min-height:52px;border-radius:14px}
-  .fbtn{height:52px;justify-content:center;border-radius:14px}
   .sug{top:calc(100% + 6px);width:100%}
   .rbar{padding-top:16px}.tabs{width:100%}.tab{flex:auto;font-size:13px;padding:0 10px}
   .sortw{margin-left:0}.sortw span{display:none}
@@ -439,7 +437,7 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
   <img class="coil" data-for="saved" data-src="assets/shape-saved.webp" alt="" width="983" height="1000">
  </div>
  <div class="wrap">
-  <div class="top"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</span></div>
+  <div class="top"><a class="brand" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="6" fill="none" stroke="url(#bl)" stroke-width="4"/></svg>DesignRoles AU</a></div>
   <div class="ptitle" id="ptitle" hidden><a class="pback" href="#/">← All roles</a><h1 id="pt-h"></h1><p class="psub" id="pt-p"></p></div>
   <div class="intro"><h1><span class="l1">Design, research and </span><span class="l2">content roles in Australia</span></h1></div>
   <div class="find" id="find">
@@ -453,12 +451,12 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
      </div>
      <button type="submit" class="btn primary gobtn">Find roles</button>
     </form>
-    <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="reveal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filters<span class="n" id="fcount" hidden></span></button>
    </div>
    <div class="reveal" id="reveal"><div><div class="frow" id="frow" role="group" aria-label="Filters"></div></div></div>
-   <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
   </div>
  </div>
+ <!-- Filter dropdown: outside the search area, so it never fades with the header as the page scrolls -->
+ <div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
 </header>
 
 <div class="wrap pages" id="pages">
@@ -747,14 +745,14 @@ const phone = () => matchMedia('(max-width:600px)').matches;
 const render = keepSel => {
   R = sorted(J.filter(j => match(j)));
   const pages = Math.max(1, Math.ceil(R.length / PER)); st.page = Math.min(st.page, pages);
-  const open = st.open || activeN() > 0;
-  $('reveal').classList.toggle('open', open); $('fbtn').setAttribute('aria-expanded', open);
+  const open = true;   // the filter row is always shown (the Filters toggle was removed)
+  $('reveal').classList.toggle('open', open);
   $('frow').inert = !open;
   swap($('frow'), frowHTML());
   if (st.pop && !$('pop').hidden) { swap($('pop'), `<div class="opts">${menuHTML(st.pop)}</div><div class="pfoot"><button type="button" class="btn" data-popclear>Clear</button><button type="button" class="btn primary" data-popdone>${resultsLabel()}</button></div>`); }
   if ($('sheet').open) { swap($('sheetbody'), st.pop === 'all' ? drawerHTML() : menuHTML(st.pop)); $('resetf').hidden = !(st.pop === 'all' ? activeN() : st.pop === 'more' ? st.t.lead || st.t.norec : st.f[st.pop]?.size); }
   $('sdgo').textContent = R.length ? `Show ${R.length} role${R.length === 1 ? '' : 's'}` : 'No roles match';
-  const n = activeN(); $('fcount').hidden = !n; $('fcount').textContent = n;
+
   syncWhere(); pillText();
   $('chips').innerHTML = chipsHTML();
   const all = J.filter(j => match(j, 'view'));
@@ -780,9 +778,11 @@ const changed = () => { st.page = 1; render(); };
 
 // ---------- Filter menus: a dropdown under the button on laptops, a bottom sheet on phones ----------
 const placePop = btn => {
-  const f = $('find').getBoundingClientRect(), b = btn.getBoundingClientRect(), pop = $('pop');
-  pop.style.top = (b.bottom - f.top + 8) + 'px';
-  pop.style.left = Math.max(0, Math.min(b.left - f.left, f.width - pop.offsetWidth)) + 'px';
+  // The dropdown lives in the header (not the search area), so measure from the header, and undo the scroll drift first
+  const pop = $('pop'), drift = parseFloat(pop.style.translate.split(' ')[1]) || 0;
+  const h = document.querySelector('.hero').getBoundingClientRect(), f = $('find').getBoundingClientRect(), b = btn.getBoundingClientRect();
+  pop.style.top = (b.bottom - h.top - drift + 8) + 'px';
+  pop.style.left = Math.max(f.left - h.left, Math.min(b.left - h.left, f.right - h.left - pop.offsetWidth)) + 'px';
 };
 const openMenu = (k, btn) => {
   if (st.pop === k) { closeMenu(); return; }
@@ -848,8 +848,6 @@ document.addEventListener('click', e => {
   if ((b = g('[data-clear]'))) { clearAll(); changed(); return; }
   if ((b = g('[data-sug]'))) { const s = SUGS[+b.dataset.sug]; if (s) { s[2](true); changed(); } return; }
   if ((b = g('[data-page]'))) { st.page = +b.dataset.page; render(); $('list').scrollIntoView({behavior: smooth(), block: 'start'}); return; }
-  if (g('#fbtn') && phone()) { openMenu('all'); return; }
-  if (g('#fbtn')) { st.open = !($('reveal').classList.contains('open')); if (!st.open && activeN()) st.open = true; store.set('dra-filters-open', st.open); render(true); return; }
   if (g('#back')) { closeDetail(); return; }
   if (g('#report')) { const j = J.find(x => x.id === st.sel); if (mobile()) closeDetail(true); location.hash = '#/feedback'; setTimeout(() => { const f = $('fbform'), r = f.querySelector('input[value=role]'), t = f.querySelector('textarea'); if (r) r.checked = true; if (j) t.value = `Role: ${j.title} at ${j.employer}\n${j.url}\n\nWhat's wrong: `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 80); return; }
   if (g('#share')) { const u = location.href.split('#')[0] + '#role=' + st.sel; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => toast('Link copied, with your filters'), () => prompt('Copy this link', u)); return; }
@@ -1213,6 +1211,8 @@ const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches;   // to
       el.style.translate = `0 ${(-y * 0.2).toFixed(1)}px`; el.style.opacity = fade.toFixed(3);
       el.style.pointerEvents = fade < 0.15 ? 'none' : '';
     }
+    $('pop').style.translate = `0 ${(-y * 0.2).toFixed(1)}px`;   // the dropdown follows its button but stays solid
+    if (fade < 0.15 && st.pop && !$('pop').hidden) closeMenu();   // its button has scrolled away, so the menu goes too
     for (const c of document.querySelectorAll('.coil')) c.style.translate = `0 ${(-y * 0.15).toFixed(1)}px`;
   };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, {passive: true});
