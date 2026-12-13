@@ -66,9 +66,23 @@ def tasks():
             t.append((key.replace("_", "-"), "Government", fn))
     if SRC.get("remotive"):
         t.append(("remotive", "Remote", C.remotive))
-    if os.environ.get("ADZUNA_APP_ID") and os.environ.get("ADZUNA_APP_KEY"):
+    if adzuna_day():
         t.append(("adzuna", "", C.adzuna))
     return t
+
+
+ADZUNA_EVERY = 3   # check Adzuna every 3rd morning: about 10 checks (20 calls) a month
+
+
+def adzuna_day():
+    """Adzuna's key allows very few calls, so only the scheduled morning run uses it, every ADZUNA_EVERY days.
+    Manual runs never do. Set ADZUNA_NOW=1 to force a check (uses 2 calls)."""
+    if not (os.environ.get("ADZUNA_APP_ID") and os.environ.get("ADZUNA_APP_KEY")):
+        return False
+    if os.environ.get("ADZUNA_NOW"):
+        return True
+    day = time.gmtime(time.time() + 8 * 3600).tm_yday
+    return os.environ.get("GITHUB_EVENT_NAME") == "schedule" and day % ADZUNA_EVERY == 0
 
 
 def collect():
@@ -209,11 +223,18 @@ def carry_over(jobs, old):
     if not old:
         return
     have, n = {j["id"] for j in jobs}, 0
+    keys = {(re.sub(r"[^a-z0-9]", "", j["employer"].lower())[:12], re.sub(r"[^a-z0-9]", "", j["title"].lower())) for j in jobs}
     for j in old.get("jobs", []):
         if j["id"] in have:
             continue
         if not (T.discipline(j["title"], j.get("summary", "")) and still_in_scope(j)):
             continue  # today's rules rule it out (e.g. an overseas role kept from before a rule change)
+        if j.get("source") == "adzuna":
+            age = (time.time() - time.mktime(time.strptime((j.get("posted") or j.get("first_seen") or "2000-01-01")[:10], "%Y-%m-%d"))) / 86400
+            k = (re.sub(r"[^a-z0-9]", "", j["employer"].lower())[:12], re.sub(r"[^a-z0-9]", "", j["title"].lower()))
+            if age <= 30 and k not in keys:
+                jobs.append(dict(j)); n += 1
+            continue
         if j.get("task") in SKIPPED:
             jobs.append(dict(j)); n += 1
         elif j.get("task") in FAILED and j.get("carried", 0) < 3:
