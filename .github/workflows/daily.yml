@@ -73,6 +73,7 @@ jobs:
           cp -r logos site/logos
           cp -r assets site/assets
           cp -r roles site/roles
+          cp -r jobs about site/
           cp robots.txt llms.txt site/
           if [ -f sitemap.xml ]; then cp sitemap.xml site/; fi
 

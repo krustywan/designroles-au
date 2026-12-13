@@ -76,11 +76,13 @@ analytics = f'<script data-goatcounter="https://{e(GC)}.goatcounter.com/count" a
 
 def head(title, desc, path, image="assets/og.jpg"):
     url = f"{BASE}/{path}"
+    ICON = "/assets/" if LIVE else ("../assets/" if path.startswith("roles/") else "assets/")   # pages now live in sub-folders too
     return "\n".join(x for x in [
         f'<meta name="description" content="{e(desc)}">', robots,
         f'<link rel="canonical" href="{e(url)}">' if LIVE else "",
         '<meta name="theme-color" content="#120828">',
-        f'<link rel="icon" href="{"../" if path.startswith("roles/") else ""}assets/favicon.svg" type="image/svg+xml">',
+        f'<link rel="icon" href="{ICON}favicon.svg" type="image/svg+xml"><link rel="icon" href="{ICON}favicon-48.png" sizes="48x48" type="image/png">'
+        f'<link rel="apple-touch-icon" href="{ICON}apple-touch-icon.png">',
         '<meta property="og:type" content="website">', '<meta property="og:site_name" content="DesignRoles AU">',
         f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(desc)}">',
         f'<meta property="og:url" content="{e(url)}">', f'<meta property="og:image" content="{BASE}/{image}">',
@@ -151,6 +153,13 @@ for j in d["jobs"]:
     open(f"roles/{j['id']}.html", "w").write(body)
     urls.append((f"{BASE}/roles/{j['id']}.html", posted))
 
+# ---------- Landing pages, About and the list of all roles (see seo_pages.py) ----------
+import seo_pages
+extra, browse = seo_pages.build(d, BASE, LIVE, head, e)
+urls[1:1] = extra   # after the home page, before the role pages
+home = open("board.html").read().replace("<!--BROWSE-->", browse, 1)   # read first: opening to write empties the file
+open("board.html", "w").write(home)
+
 # ---------- robots.txt, sitemap and llms.txt ----------
 open("robots.txt", "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n" if LIVE else "User-agent: *\nDisallow: /\n")
 if LIVE:
@@ -172,10 +181,16 @@ Each role links to the employer's original ad. Updated {d['generated']} AWST, wi
 Disciplines: {', '.join(f'{k} ({v})' for k, v in sorted(discs.items(), key=lambda x: -x[1]) if k)}.
 
 ## Pages
-- [All roles]({BASE}/): searchable and filterable by discipline, seniority, location, work mode and pay
-- [Role pages]({BASE}/roles/): one page per live role, e.g. {BASE}/roles/{d['jobs'][0]['id']}.html
+- [Search the board]({BASE}/): searchable and filterable by discipline, seniority, location, work mode and pay
+- [About and FAQ]({BASE}/about/): what the board is, where roles come from, how often it updates
+- [Jobs by discipline and location]({BASE}/jobs/): e.g. {BASE}/jobs/ux-ui-product/ or {BASE}/jobs/perth/
+- [All live roles]({BASE}/roles/): one page per role, newest first
 - [Open data]({BASE}/jobs.json): every live role as JSON, refreshed daily
-""")
+
+## Jobs by discipline
+""" + "".join(f"- [{n} jobs]({BASE}/jobs/{s}/): {b}\n" for n, s, b in seo_pages.DISCIPLINES if discs.get(n)) + """
+## Jobs by location
+""" + "".join(f"- [{h}]({BASE}/jobs/{s}/)\n" for c, s, h, _ in seo_pages.PLACES if any(seo_pages._in_place(j, c) for j in d["jobs"])))
 print("board.html", len(data), "bytes of data,", d["count"], "roles,", sum(1 for j in d["jobs"] if j["logo"]), "with logos")
 nologo = sorted({j["employer"] for j in d["jobs"] if not j["logo"]})
 if nologo:
