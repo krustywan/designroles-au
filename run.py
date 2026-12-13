@@ -231,7 +231,7 @@ def carry_over(jobs, old):
             continue  # today's rules rule it out (e.g. an overseas role kept from before a rule change)
         if j.get("source") == "adzuna":
             age = (time.time() - time.mktime(time.strptime((j.get("posted") or j.get("first_seen") or "2000-01-01")[:10], "%Y-%m-%d"))) / 86400
-            k = (re.sub(r"[^a-z0-9]", "", j["employer"].lower())[:12], re.sub(r"[^a-z0-9]", "", j["title"].lower()))
+            k = (re.sub(r"[^a-z0-9]", "", C.company_name(j["employer"]).lower())[:12], re.sub(r"[^a-z0-9]", "", j["title"].lower()))
             if age <= 30 and k not in keys:
                 jobs.append(dict(j)); n += 1
             continue
