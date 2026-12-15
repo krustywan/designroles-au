@@ -46,6 +46,7 @@ jobs:
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
           ADZUNA_NOW: ${{ inputs.adzuna && '1' || '' }}          # ticked on a manual run: check Adzuna this time
           SKIP_WORKDAY: ${{ github.event_name != 'schedule' && '1' || '' }}  # Workday is read by the morning run only
+          SITE_URL: ${{ vars.SITE_URL }}                 # live address, used to read yesterday's board
         run: python run.py
 
       - name: Morning health check (emails you via a GitHub issue if a source fails two days running)

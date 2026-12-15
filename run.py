@@ -195,7 +195,10 @@ def build(raw):
 
 DESCS = {}   # full ad text by role id, used for AI summaries and not published
 
-PREVIOUS = "https://krustywan.github.io/designroles-au/jobs.json"
+# Read yesterday's board from the live site address (SITE_URL), so it keeps
+# working if the GitHub username changes. Falls back to the GitHub Pages address.
+PREVIOUS = ((os.environ.get("SITE_URL") or "").strip().rstrip("/")
+            or "https://krustywan.github.io/designroles-au") + "/jobs.json"
 
 
 PREV_AI = {}   # AI summaries already on the published board
