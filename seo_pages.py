@@ -22,6 +22,7 @@ DISCIPLINES = [  # (name on the board, address, one-line explanation for readers
     ("Content", "content", "Content designers, UX writers and content strategists who make information clear and useful."),
     ("Visual & brand", "visual-brand", "Graphic, visual, brand and communication designers."),
     ("Systems & DesignOps", "systems-designops", "Design system, DesignOps and design technology roles that help design teams work at scale."),
+    ("Accessibility", "accessibility", "Digital accessibility specialists, consultants, testers and inclusive design leads who make websites and apps work for everyone."),
     ("Leadership", "leadership", "Design managers, heads of design and design directors."),
 ]
 PLACES = [  # (state code on the board, address, name in headings, name in sentences) - A to Z, Remote last

@@ -548,7 +548,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 const PER = 10;
 
 // ---------- Discipline marks (small coloured dots in the filter menus) ----------
-const DISC = {"UX, UI & product": 'light-dark(#6b38fb,#b9a2ff)', "Service, strategy & CX": 'light-dark(#c2410c,#fdba74)', "Research": 'light-dark(#15803d,#86efac)', "Content": 'light-dark(#be185d,#f9a8d4)', "Visual & brand": 'light-dark(#a16207,#fde047)', "Systems & DesignOps": 'light-dark(#1d4ed8,#93c5fd)', "Leadership": 'light-dark(#52525b,#d4d4d8)'};
+const DISC = {"UX, UI & product": 'light-dark(#6b38fb,#b9a2ff)', "Service, strategy & CX": 'light-dark(#c2410c,#fdba74)', "Research": 'light-dark(#15803d,#86efac)', "Content": 'light-dark(#be185d,#f9a8d4)', "Visual & brand": 'light-dark(#a16207,#fde047)', "Systems & DesignOps": 'light-dark(#1d4ed8,#93c5fd)', "Accessibility": 'light-dark(#0f766e,#5eead4)', "Leadership": 'light-dark(#52525b,#d4d4d8)'};
 const ORDER = Object.keys(DISC);
 const initials = e => { const w = e.replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9 &]/g, ' ').split(/\s+/).filter(x => x && !/^(the|of|and|&|group|ltd|limited|australia|pty)$/i.test(x)); return ((w[0] || e)[0] + (w[1] ? w[1][0] : (w[0] || '').slice(1, 2))).toUpperCase(); };
 const logoHTML = (j, cls = 'av') => j.logo ? `<span class="${cls}${j.logo_dark ? ' dark' : ''}" aria-hidden="true"><img src="${esc(j.logo)}" alt="" loading="lazy" data-ini="${esc(initials(j.employer))}"></span>` : `<span class="${cls} ini" aria-hidden="true">${esc(initials(j.employer))}</span>`;

@@ -84,7 +84,7 @@ CANDIDATE = re.compile(
     r"design|\bux\b|\bui\b|user experience|customer experience|\bcx\b|research|"
     r"content strateg|content (?:&|and) (?:ai )?knowledge|ux writ|experience architect|human[- ]centred|human[- ]centered|"
     r"service design|insight|usability|interaction|creative|visual|brand|motion|illustrat|"
-    r"accessibility|journey|inclusive|improvement|behavioural|behavioral|human factors|proposition|"
+    r"accessibility|a11y|wcag|journey|inclusive|improvement|behavioural|behavioral|human factors|proposition|"
     r"product discovery|content ?op|engagement strateg|customer strateg|customer listening|voice of (the )?customer|venture",
     re.I,
 )
@@ -283,7 +283,7 @@ def remotive():
 # Adzuna's terms: link to the ad through its redirect_url, and label its roles "Jobs by Adzuna" (the board does this).
 # The key allows very few calls (about 25 a month), so run.py only calls Adzuna every few mornings, and each call
 # searches several words at once: ADZUNA_QUERIES calls per check, the 50 newest matches each.
-ADZUNA_QUERIES = ["designer UX UI", "researcher usability CX"]   # each line: roles matching ANY of its words
+ADZUNA_QUERIES = ["designer UX UI", "researcher usability CX accessibility"]   # each line: roles matching ANY of its words
 ADZUNA_DAYS = 4         # how far back each check looks (a little more than the gap between checks)
 ADZUNA_PAUSE = 2.5      # seconds between calls
 
@@ -344,7 +344,7 @@ def adzuna():
 
 KEYWORDS = ["designer", "design", "user experience", "UX", "researcher", "service design",
             "customer experience", "content design", "CX", "human centred", "experience architect",
-            "insights", "improvement", "behavioural", "content operations"]
+            "insights", "improvement", "behavioural", "content operations", "accessibility"]
 
 
 # ---------------- Workday (public cxs API) ----------------
