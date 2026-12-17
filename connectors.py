@@ -85,7 +85,7 @@ CANDIDATE = re.compile(
     r"content strateg|content (?:&|and) (?:ai )?knowledge|ux writ|experience architect|human[- ]centred|human[- ]centered|"
     r"service design|insight|usability|interaction|creative|visual|brand|motion|illustrat|"
     r"accessibility|a11y|wcag|journey|inclusive|improvement|behavioural|behavioral|human factors|proposition|"
-    r"product discovery|content ?op|engagement strateg|customer strateg|customer listening|voice of (the )?customer|venture",
+    r"product discovery|experience strateg|content ?op|engagement strateg|customer strateg|customer listening|voice of (the )?customer|venture",
     re.I,
 )
 
