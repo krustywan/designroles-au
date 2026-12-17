@@ -1,0 +1,60 @@
+name: Accessibility test (branch only, publishes nothing)
+
+on:
+  push:
+    branches: [accessibility-category]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Scrape, noting every role with an accessibility word in its title
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          python - <<'PY'
+          import json, runpy, tagger
+          orig, seen = tagger.discipline, {}
+          def wrap(t, d=""):
+              r = orig(t, d)
+              if tagger.A11Y_TITLE.search(t or ""):
+                  seen[t] = r or "rejected"
+              return r
+          tagger.discipline = wrap
+          try:
+              runpy.run_path("run.py", run_name="__main__")
+          finally:
+              json.dump(seen, open("a11y_seen.json", "w"), indent=1)
+          PY
+      - name: Report
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, collections
+          seen = json.load(open("a11y_seen.json"))
+          jobs = json.load(open("jobs.json"))["jobs"]
+          print(f"## Board: {len(jobs)} roles\n")
+          for k, v in collections.Counter(j["discipline"] for j in jobs).most_common(): print(f"- {k}: {v}")
+          print("\n## Accessibility roles on the board\n")
+          for j in jobs:
+              if j["discipline"] == "Accessibility": print(f"- {j['title']} | {j['employer']} | {j.get('location','')}")
+          print("\n## Every title with an accessibility word, and what happened to it\n")
+          for t, r in sorted(seen.items(), key=lambda x: x[1]): print(f"- {r}: {t}")
+          PY
+          cat "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            jobs.json
+            a11y_seen.json

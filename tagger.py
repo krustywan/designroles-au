@@ -12,10 +12,42 @@ DISCIPLINES = [
     ("Content", r"content design|content (?:&|and) (?:ai )?knowledge|content op(eration)?s\b|contentops|ux writ|content strateg|conversation(al)? design|copywriter.*(ux|product)|ux copy"),
     ("Systems & DesignOps", r"design system|designops|design ops|design operations|design technologist|design engineer|ui engineer.*design"),
     ("Leadership", r"head of (design|ux|user research|design research|ux research|experience|cx|product design|service design)|design (director|manager)|director.*(design|experience)|(ux|cx|research|experience design|product design|service design|content design) (manager|director)|chief design|vp.*design"),
-    ("UX, UI & product", r"\bux\b|\bui\b|experience architect|user experience|user interface|product design|interaction design|experience design|digital design|web design|app design|\bixd\b|\bdx\b|usability|accessibility (designer|specialist|lead)"),
+    ("UX, UI & product", r"\bux\b|\bui\b|experience architect|user experience|user interface|product design|interaction design|experience design|digital design|web design|app design|\bixd\b|\bdx\b|usability"),
     ("Visual & brand", r"visual design|graphic design|brand design|motion design|illustrat|creative (lead|director|designer)|digital designer|multimedia design|presentation design|art director|communications? design|\bdesigner|\bdesign lead"),
 ]
 DISC_RE = [(name, re.compile(p, re.I)) for name, p in DISCIPLINES]
+
+# ---------- Accessibility ----------
+# Digital accessibility roles. Checked before the exclusions below, because many of them are called
+# "analyst", "tester" or "engineer". Physical access roles (buildings, venues, NDIS, disability support) are left out.
+A11Y_TITLE = re.compile(r"\baccessib(le|ility)\b|\ba11y\b|\bwcag\b|digital inclusion|inclusive design", re.I)
+A11Y_PHYSICAL_TITLE = re.compile(
+    r"building|built environment|access consultant|venue|event|transport|travel|ndis|disability (support|services)|"
+    r"support (worker|coordinat)|facilit|propert|construction|housing|tourism|parking|playground|community|librar|"
+    r"recreation|sport|aged care|carer|participant|customer service|contact cent|call cent|student|campus|"
+    r"physical|universal access|wheelchair|mobility|health|clinical|nurs|therap", re.I)
+A11Y_DIGITAL_TITLE = re.compile(
+    r"digital|\bweb|online|\bux\b|\bui\b|design|product|content|software|\bapps?\b|wcag|a11y|test|audit|"
+    r"front[- ]?end|engineer|developer|technolog|\bict\b|\bit\b|inclusive design", re.I)
+A11Y_DIGITAL_DESC = re.compile(
+    r"wcag|screen ?readers?|assistive tech|website|digital|\bweb\b|\bapps?\b|aria\b|keyboard|colou?r contrast|a11y|"
+    r"voiceover|nvda|jaws", re.I)
+A11Y_PHYSICAL_DESC = re.compile(
+    r"as ?1428|\bbca\b|\bncc\b|building code|premises|built environment|ndis|support workers?|wheelchair|ramps?\b|"
+    r"disability (support|services)|participants", re.I)
+
+
+def is_accessibility(title, desc=""):
+    """True for a digital accessibility role (Accessibility Specialist, Digital Accessibility Lead, WCAG Tester...)."""
+    t = title or ""
+    if not A11Y_TITLE.search(t) or A11Y_PHYSICAL_TITLE.search(t):
+        return False
+    if A11Y_DIGITAL_TITLE.search(t):
+        return True
+    # A title like "Accessibility Specialist" could be either kind: the ad decides. With no ad text, keep it.
+    d = desc or ""
+    return not (len(A11Y_PHYSICAL_DESC.findall(d)) >= 2 and len(A11Y_DIGITAL_DESC.findall(d)) < 2)
+
 
 # Titles that contain design words but are NOT design/research roles we want.
 EXCLUDE = re.compile(
@@ -45,6 +77,8 @@ def discipline(title, desc=""):
     t = title or ""
     if HARD_EXCLUDE.search(t):
         return None
+    if is_accessibility(t, desc):
+        return "Accessibility"
     if EXCLUDE.search(t) and not OVERRIDE.search(t):
         return None
     if not OVERRIDE.search(t) and len(NON_DIGITAL.findall(desc or "")) >= 2:
