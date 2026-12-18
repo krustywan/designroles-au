@@ -83,6 +83,11 @@ def discipline(title, desc=""):
         return None
     if not OVERRIDE.search(t) and len(NON_DIGITAL.findall(desc or "")) >= 2:
         return None
+    # "Research operations" means clinical or academic research admin unless it is about UX/design research.
+    if re.search(r"research\s*op", t, re.I) and not re.search(r"researchops", t, re.I) and not re.search(r"\b(ux|user|design|product|customer|digital|cx)\b", t, re.I) \
+            and (not re.search(r"user research|ux research|design research|usability|researchops|research participants", desc or "", re.I)
+                 or re.search(r"clinical|trials?\b|\bhrec\b|human research ethics|grants?\b|investigator", desc or "", re.I)):
+        return None
     for name, rx in DISC_RE:
         if rx.search(t):
             # A generic "Designer" / "Design Lead" title (even with a team name after it): use the description to pick a better discipline.
@@ -166,9 +171,43 @@ TITLE_OVERSEAS_RE = re.compile(
     r"\b[A-Z]{2}, DE\b|, DE, \d{5}", re.I)
 
 
+# Any place outside Australia: countries and big cities. Used on the location and the title only
+# (ads often mention overseas clients or offices in passing).
+FOREIGN_RE = re.compile(
+    r"saudi|riyadh|jeddah|dammam|\bksa\b|dubai|abu dhabi|\buae\b|united arab emirates|qatar|doha|kuwait|bahrain|manama|\boman\b|muscat|"
+    r"egypt|cairo|jordan\b|amman|lebanon|beirut|israel|tel aviv|turkey|türkiye|istanbul|"
+    r"south africa|johannesburg|cape town|nigeria|lagos|kenya|nairobi|morocco|casablanca|ghana|accra|"
+    r"singapore|malaysia|kuala lumpur|indonesia|jakarta|philippines|manila|thailand|bangkok|vietnam|ho chi minh|hanoi|"
+    r"hong kong|china|shanghai|beijing|shenzhen|guangzhou|taiwan|taipei|japan|tokyo|osaka|korea|seoul|"
+    r"sri lanka|colombo|pakistan|karachi|lahore|bangladesh|dhaka|nepal|kathmandu|"
+    r"new zealand|auckland|wellington|christchurch|\bnz\b|"
+    r"mexico|brazil|brasil|são paulo|sao paulo|rio de janeiro|argentina|buenos aires|colombia|bogotá|bogota|medellín|medellin|"
+    r"chile|santiago|peru\b|lima\b|costa rica|"
+    r"spain|portugal|porto\b|france|italy|milan|rome\b|netherlands|rotterdam|belgium|brussels|luxembourg|switzerland|geneva|"
+    r"austria|vienna|poland|warsaw|krak[oó]w|czech|prague|hungary|budapest|romania|bucharest|bulgaria|sofia|greece|athens|"
+    r"sweden|norway|oslo|denmark|finland|helsinki|estonia|tallinn|lithuania|vilnius|latvia|riga|ukraine|kyiv|serbia|belgrade|croatia|"
+    r"england|scotland|glasgow|wales|cardiff|belfast|bristol|leeds|birmingham|"
+    r"puerto rico|philadelphia|dallas|houston|phoenix|minneapolis|detroit|kansas city|cincinnati|pittsburgh|ohio|missouri|"
+    r"new jersey|virginia|illinois|michigan|arkansas|north carolina|charlotte|nashville|salt lake|"
+    r"ottawa|calgary|quebec|québec",
+    re.I)
+# Australian places, without the bare state codes (SA is also Saudi Arabia, WA is also Washington).
+AU_STRONG_RE = re.compile(r"australia|\bau\b|\baus\b|\bnsw\b|\bvic\b|\bqld\b|\btas\b|" + "|".join(
+    "|".join(p for p in v.split("|") if p not in (r"\bsa\b", r"\bwa\b(?! state)", r"\bnt\b", r"\bact\b")) for v in STATES.values()), re.I)
+
+
+def overseas_place(text):
+    """True if the text names a place outside Australia and no Australian place."""
+    s = text or ""
+    return bool((FOREIGN_RE.search(s) or OVERSEAS_RE.search(s)) and not AU_STRONG_RE.search(s))
+
+
 def in_scope_location(location, workplace, desc=""):
     """True if the role is in Australia, or remote and open to Australia/APAC."""
     loc = location or ""
+    remote = re.search(r"remote", f"{loc} {workplace}", re.I)
+    if overseas_place(loc) and not (remote and APAC_RE.search(loc)):
+        return False   # e.g. "Riyadh, SA" (Saudi Arabia, not South Australia) or "Singapore"
     if AU_RE.search(loc):
         return True
     if OVERSEAS_RE.search(f"{loc} {workplace}"):
