@@ -1507,6 +1507,12 @@
  "aps_gazette": true,
  "oracle": [
   [
+   "iaaktz.fa.ocs.oraclecloud.com",
+   "CX_2",
+   "Telstra Health",
+   "Health tech"
+  ],
+  [
    "ebuu.fa.ap1.oraclecloud.com",
    "CX",
    "Westpac Group",
