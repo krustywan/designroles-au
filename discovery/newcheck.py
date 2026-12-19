@@ -1,19 +1,12 @@
-import json, urllib.request, collections, datetime
-d = json.load(urllib.request.urlopen("https://krustywan.github.io/designroles-au/jobs.json"))
-J = d["jobs"]; print("GEN", d["generated"], len(J))
-print("FS", collections.Counter(j.get("first_seen") for j in J).most_common(10))
-print("POSTED", collections.Counter((j.get("posted") or "")[:7] for j in J).most_common(10))
-today = datetime.date.fromisoformat(d["generated"][:10])
-def days(s):
-    try: return (today - datetime.date.fromisoformat((s or "")[:10])).days
-    except Exception: return None
-new = [j for j in J if (days(j.get("first_seen")) is not None and days(j.get("first_seen")) <= 7) or (days(j.get("posted")) is not None and days(j.get("posted")) <= 7)]
-print("ISNEW", len(new))
-for j in J[:4] + J[-8:]:
-    print("ROW", j["employer"][:22], "| posted", j.get("posted"), "| first_seen", repr(j.get("first_seen")))
-
-def new2(j):
-    b = days(j.get("posted"))
-    if b is not None: return b <= 7
-    a = days(j.get("first_seen")); return a is not None and a <= 7
-print("NEWRULE", sum(map(new2, J)), "of", len(J))
+import json, urllib.request
+for base in ("https://designroles.au", "https://krustywan.github.io/designroles-au"):
+    try:
+        d = json.load(urllib.request.urlopen(base + "/jobs.json", timeout=30)); print("FROM", base, d["generated"], len(d["jobs"])); break
+    except Exception as e:
+        print("ERR", base, e)
+J = d["jobs"]
+for i, j in enumerate(J):
+    if j["id"].startswith("372e1aa569"):
+        print("IDX", i, "page", i // 20 + 1)
+        print("ROLE", json.dumps({k: (str(v)[:300]) for k, v in j.items()}, ensure_ascii=False))
+print("IDS", [j["id"] for j in J[:3]])
