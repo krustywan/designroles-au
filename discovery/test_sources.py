@@ -23,6 +23,7 @@ CALL["greenhouse"] = lambda x: C.greenhouse(x[0], x[1])
 CALL["lever"] = lambda x: C.lever(x[0], x[1])
 CALL["ashby"] = lambda x: C.ashby(x[0], x[1])
 CALL["careers_site"] = lambda x: C.listing_site(x[0], x[1], x[2], x[4], x[5] if len(x) > 5 else 15)
+CALL["jobadder"] = lambda x: C.jobadder(x[0], x[1], x[2])
 CALL["gem"] = lambda x: C.gem(x[0], x[1])
 CALL["workable"] = lambda x: C.workable(x[0], x[1])
 def one(job):
@@ -41,7 +42,7 @@ def one(job):
                     got.append(dict(j, sector=x[-1] if plat != "successfactors" else x[2]))
         except Exception as e:
             err = f"{type(e).__name__}: {str(e)[:100]}"
-        name = x[2] if plat == "careers_site" else x[3] if plat == "workday" else x[2] if plat in ("oracle", "eightfold", "pageup") else x[1]
+        name = x[2] if plat in ("careers_site", "jobadder") else x[3] if plat == "workday" else x[2] if plat in ("oracle", "eightfold", "pageup") else x[1]
         print(f"TEST {plat:15} {str(name)[:28]:28} cand={n:3} kept={keep:2} {int(time.time()-t0):4}s {err} {titles[:3]}", flush=True)
         return got
 jobs = [(p, x) for p, rows in S.items() if p in CALL for x in rows]
