@@ -68,6 +68,9 @@ EXCLUDE = re.compile(
 # A few strong design terms override the exclusion (e.g. "UX Engineer" is a design-adjacent role we keep).
 OVERRIDE = re.compile(r"(cx|customer experience)\s*(&|and)\s*insights?|cx analyst|customer experience analyst|survey insights|research enablement|research op|behaviou?ral scien|experience architect|\bux\b|user experience|service design|product design|content design|content op(eration)?s\b|contentops|design system|ux research|user research", re.I)
 
+CX_DESIGN = re.compile(r"\bdesign|journey|human[- ]cent|\bhcd\b|\bux\b|user experience|user research|customer research|usability|"
+                       r"insights?\b|voice of (the )?customer|\bvoc\b|\bnps\b|experience strateg|service blueprint|persona|prototyp|co-?design|digital", re.I)
+
 
 HARD_EXCLUDE = re.compile(r"infrastructure|planning and design|capital works|urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
 NON_DIGITAL = re.compile(r"garment|apparel|fashion|homewares|soft home|hard home|interior design|architectural (design|drafting|documentation)|building design|cad draft|technical cad|furniture|kitchen|landscape|joinery|packaging design|textile|footwear|jewell?ery|print designer|millinery|tech pack", re.I)
@@ -87,6 +90,10 @@ def discipline(title, desc=""):
     if re.search(r"research\s*op", t, re.I) and not re.search(r"researchops", t, re.I) and not re.search(r"\b(ux|user|design|product|customer|digital|cx)\b", t, re.I) \
             and (not re.search(r"user research|ux research|design research|usability|researchops|research participants", desc or "", re.I)
                  or re.search(r"clinical|trials?\b|\bhrec\b|human research ethics|grants?\b|investigator", desc or "", re.I)):
+        return None
+    # "Customer experience" / "CX" on its own often means service operations or community programs, not design.
+    # Keep those titles only when the title or description shows design or research work.
+    if re.search(r"customer experience|\bcx\b", t, re.I) and not CX_DESIGN.search(t) and not CX_DESIGN.search(desc or ""):
         return None
     for name, rx in DISC_RE:
         if rx.search(t):
