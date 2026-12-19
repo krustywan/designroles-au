@@ -93,6 +93,12 @@ def discipline(title, desc=""):
             and (not re.search(r"user research|ux research|design research|usability|researchops|research participants", desc or "", re.I)
                  or re.search(r"clinical|trials?\b|\bhrec\b|human research ethics|grants?\b|investigator", desc or "", re.I)):
         return None
+    # A bare "Research Director/Manager/Lead" is usually science or academic research (e.g. CSIRO): keep it only when the
+    # title or description is about UX, user or design research.
+    if re.search(r"\bresearch (director|manager|lead)\b|\bdirector,? research\b", t, re.I) \
+            and not re.search(r"\b(ux|user|design|customer|experience|product|cx|consumer)\s+research", t, re.I) \
+            and not re.search(r"user research|ux research|design research|usability|research participants|customer research", desc or "", re.I):
+        return None
     # "Customer experience" / "CX" on its own often means service operations or community programs, not design.
     # Keep those titles only when the title or description shows design or research work.
     if re.search(r"customer experience|\bcx\b", t, re.I) and not CX_DESIGN.search(t) and not CX_DESIGN.search(desc or ""):
