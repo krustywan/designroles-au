@@ -68,8 +68,10 @@ EXCLUDE = re.compile(
 # A few strong design terms override the exclusion (e.g. "UX Engineer" is a design-adjacent role we keep).
 OVERRIDE = re.compile(r"(cx|customer experience)\s*(&|and)\s*insights?|cx analyst|customer experience analyst|survey insights|research enablement|research op|behaviou?ral scien|experience architect|\bux\b|user experience|service design|product design|content design|content op(eration)?s\b|contentops|design system|ux research|user research", re.I)
 
-CX_DESIGN = re.compile(r"\bdesign|journey|human[- ]cent|\bhcd\b|\bux\b|user experience|user research|customer research|usability|"
-                       r"insights?\b|voice of (the )?customer|\bvoc\b|\bnps\b|experience strateg|service blueprint|persona|prototyp|co-?design|digital", re.I)
+CX_DESIGN = re.compile(r"(service|experience|cx|ux|product|human[- ]centred|human[- ]centered) design|design (thinking|research|practice|team|system)|"
+                       r"designer|human[- ]cent|\bhcd\b|journey (map|design)|customer journey|\bux\b|user experience|user research|customer research|"
+                       r"usability|insights?\b|voice of (the )?customer|\bvoc\b|\bnps\b|experience strateg|service blueprint|\bpersonas?\b|prototyp|"
+                       r"co-?design|digital (experience|product|channel|service)", re.I)
 
 
 HARD_EXCLUDE = re.compile(r"infrastructure|planning and design|capital works|urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
