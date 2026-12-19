@@ -20,6 +20,9 @@ os.makedirs("discovery/out", exist_ok=True)
 import concurrent.futures as cf
 out = []
 CALL["greenhouse"] = lambda x: C.greenhouse(x[0], x[1])
+CALL["lever"] = lambda x: C.lever(x[0], x[1])
+CALL["ashby"] = lambda x: C.ashby(x[0], x[1])
+CALL["workable"] = lambda x: C.workable(x[0], x[1])
 def one(job):
         plat, x = job
         t0, n, keep, err, titles, got = time.time(), 0, 0, "", [], []
