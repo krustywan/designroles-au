@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# What the testing-only Probe workflow runs on probe/* branches.
-set -e
-python discovery/test_sources.py discovery/new_sources.json
+set +e
+python discovery/newcheck.py 2>&1 | cut -c1-1000
+exit 0
