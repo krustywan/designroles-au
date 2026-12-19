@@ -980,7 +980,7 @@ def resolve_link(job):
     if found:
         return found, "ad"
     if job.get("apply_url"):
-        return job["apply_url"], "apply"
+        return job["apply_url"], "search" if "apsjobs.gov.au/s/job-search?" in job["apply_url"] else "apply"
     host = urllib.parse.urlparse(end).netloc
     return f"https://{host}/jobs/search?" + urllib.parse.urlencode({"keywords": job["title"]}), "search"
 
