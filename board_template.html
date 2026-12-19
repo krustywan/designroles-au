@@ -557,7 +557,9 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5
 
 // ---------- Dates ----------
 const days = d => { if (!d) return null; const n = Math.floor((Date.now() - Date.parse(d + 'T00:00:00+08:00')) / 864e5); return isNaN(n) ? null : Math.max(0, n); };
-const isNew = j => { const a = days(j.first_seen), b = days(j.posted); return (a !== null && a <= 7) || (b !== null && b <= 7); };
+// The employer's posted date wins; the date we first saw a role only counts when there is no posted date
+// (otherwise every role looks new when we add an employer or start tracking).
+const isNew = j => { const b = days(j.posted); if (b !== null) return b <= 7; const a = days(j.first_seen); return a !== null && a <= 7; };
 const ago = (d, verb) => { const n = days(d); if (n === null) return ''; return n === 0 ? `${verb} today` : n === 1 ? `${verb} yesterday` : n < 60 ? `${verb} ${n} days ago` : `${verb} ${new Date(d).toLocaleDateString('en-AU', {day: 'numeric', month: 'short'})}`; };
 const when = j => j.posted ? ago(j.posted, 'Posted') : ago(j.first_seen, 'Added');
 const loc = j => j.location || j.states.join(', ') || 'Location not stated';
