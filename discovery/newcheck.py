@@ -11,3 +11,9 @@ new = [j for j in J if (days(j.get("first_seen")) is not None and days(j.get("fi
 print("ISNEW", len(new))
 for j in J[:4] + J[-8:]:
     print("ROW", j["employer"][:22], "| posted", j.get("posted"), "| first_seen", repr(j.get("first_seen")))
+
+def new2(j):
+    b = days(j.get("posted"))
+    if b is not None: return b <= 7
+    a = days(j.get("first_seen")); return a is not None and a <= 7
+print("NEWRULE", sum(map(new2, J)), "of", len(J))
