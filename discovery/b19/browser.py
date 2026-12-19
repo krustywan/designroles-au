@@ -116,7 +116,7 @@ def run(rows):
             top = sorted(hosts, key=lambda h: -hosts[h])[:6]
             print("BROWSER " + json.dumps(dict(name=r["name"], status=status, final=page.url[:100] if not err else "",
                                                 title=title, found=found, jobs=len(joblinks),
-                                                sample=sorted(joblinks)[:3], hosts=top, err=err, watch=seenw[:8])), flush=True)
+                                                sample=sorted(joblinks)[:3], hosts=top, err=err, watch=[w for w in seenw if not re.search(r'\.(css|js|png|svg|woff2?|gif|jpe?g)(\?|$)', w)][:15])), flush=True)
             page.close()
         b.close()
 

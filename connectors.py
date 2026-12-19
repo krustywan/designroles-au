@@ -133,6 +133,27 @@ def lever(token, employer):
         )
 
 
+
+# ---------------- Gem ----------------
+def gem(board, employer):
+    """Gem job boards (jobs.gem.com/<board>). Public JSON list, same shape as Greenhouse's."""
+    d = get_json(f"https://api.gem.com/job_board/v0/{board}/job_posts/")
+    for j in d if isinstance(d, list) else d.get("job_posts", d.get("jobs", [])):
+        title = (j.get("title") or "").strip()
+        if not candidate(title):
+            continue
+        loc = j.get("location") or {}
+        loc = loc.get("name", "") if isinstance(loc, dict) else str(loc)
+        offices = [o.get("name", "") for o in (j.get("offices") or []) if isinstance(o, dict)]
+        yield dict(
+            source="gem", source_id=f"gem-{board}-{j.get('id') or j.get('absolute_url', '').rsplit('/', 1)[-1]}",
+            employer=employer, title=title, url=j.get("absolute_url", ""),
+            location=loc or "; ".join(o for o in offices if o),
+            description=strip_html(html.unescape(j.get("content") or "")),
+            posted=(j.get("updated_at") or j.get("first_published_at") or "")[:10], employment_type=(j.get("employment_type") or ""),
+            workplace=(j.get("location_type") or ""), salary_text="", remote_flag=None,
+        )
+
 # ---------------- Ashby ----------------
 def ashby(token, employer):
     d = get_json(f"https://api.ashbyhq.com/posting-api/job-board/{token}?includeCompensation=true")

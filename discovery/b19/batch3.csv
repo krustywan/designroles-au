@@ -1,0 +1,6 @@
+name,sector,domain,start,watch
+ubank,Banking,ubank.com.au,https://www.ubank.com.au/careers,jobadder|career|job
+Curtin,University,curtin.edu.au,https://jobs.curtin.edu.au/,jobadder|job
+HotDoc,Health tech,hotdoc.com.au,https://www.hotdoc.com.au/careers,employmenthero|job
+Employment Hero,Tech,employmenthero.com,https://jobs.employmenthero.com/AU/organisations/employment-hero,api|graphql|json
+Betashares,Fintech,betashares.com.au,https://www.betashares.com.au/careers/,employmenthero|job

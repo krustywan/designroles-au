@@ -1,9 +1,2 @@
-{
- "greenhouse": [["go1au","Go1","Edtech"],["go1","Go1 (main)","Edtech"],["spaceship","Spaceship","Fintech"],["appen","Appen","Tech"]],
- "lever": [["Zeller","Zeller","Fintech"],["megaport","Megaport","Tech"]],
- "ashby": [["liquid","Liquid (check)","Agency"]],
- "workable": [["education-perfect","Education Perfect","Edtech"],["mathspace","Mathspace","Edtech"]],
- "oracle": [["fa-eugn-saasfaprod1.fa.ocs.oraclecloud.com","CX_1","UniSuper","Super"],["fa-euxy-saasfaprod1.fa.ocs.oraclecloud.com","CX_1","Guardian Australia","Media"]],
- "radancy": [["careers.ing.com","ING","Banking"]],
- "avature": [["https://careers.ibm.com/en_US/careers","IBM iX","Consultancy"]]
-}
+{"smartrecruiters": [["HEALTHENGINE1","Healthengine","Health tech"]],
+ "gem": [["linktree","Linktree","Tech"]]}

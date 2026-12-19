@@ -22,6 +22,7 @@ out = []
 CALL["greenhouse"] = lambda x: C.greenhouse(x[0], x[1])
 CALL["lever"] = lambda x: C.lever(x[0], x[1])
 CALL["ashby"] = lambda x: C.ashby(x[0], x[1])
+CALL["gem"] = lambda x: C.gem(x[0], x[1])
 CALL["workable"] = lambda x: C.workable(x[0], x[1])
 def one(job):
         plat, x = job
