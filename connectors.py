@@ -965,6 +965,8 @@ def final_url(u, hops=5):
 def resolve_link(job):
     """Return (url, link_type). link_type: 'ad' (the job's own page), 'apply' (its application form),
     'search' (employer's job search for this title), or 'unverified'."""
+    if job["url"].startswith("https://www.apsjobs.gov.au/s/job-search?"):
+        return job["url"], "search"   # an APS Jobs search for this title (the Gazette gave no link to the ad)
     url = clean_url(job["url"])
     end, status = final_url(url)
     path = urllib.parse.urlparse(end).path.strip("/")
@@ -978,7 +980,7 @@ def resolve_link(job):
     if found:
         return found, "ad"
     if job.get("apply_url"):
-        return job["apply_url"], "apply"
+        return job["apply_url"], "search" if "apsjobs.gov.au/s/job-search?" in job["apply_url"] else "apply"
     host = urllib.parse.urlparse(end).netloc
     return f"https://{host}/jobs/search?" + urllib.parse.urlencode({"keywords": job["title"]}), "search"
 
@@ -1102,12 +1104,14 @@ def aps_gazette(days=21):
             seen.add(v["vn"])
             f = v["fields"]
             url = f["Job Description"] if f["Job Description"].startswith("http") else f["Agency Website"]
+            # No link to the ad itself: an APS Jobs search for the title lands on the role (APS Jobs reads searchString).
+            search = "https://www.apsjobs.gov.au/s/job-search?" + urllib.parse.urlencode({"searchString": v["title"]}, quote_via=urllib.parse.quote)
             yield dict(
                 source="aps-gazette", source_id="aps-" + v["vn"], employer=v["agency"], title=v["title"],
-                url=url or "https://www.apsjobs.gov.au/s/job-search", location=f["Location"],
+                url=url or search, location=f["Location"],
                 description=v["description"], posted=day.isoformat(),
                 employment_type=f["Job Type"], workplace=f["Office\nArrangement"], salary_text=f["Salary"],
-                remote_flag=None, apply_url="https://www.apsjobs.gov.au/s/job-search",
+                remote_flag=None, apply_url=search,
             )
         time.sleep(DELAY)
 
