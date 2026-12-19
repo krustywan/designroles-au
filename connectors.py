@@ -6,6 +6,7 @@ Raw shape:
 """
 import hashlib, json, re, time, html, os, datetime, urllib.request, urllib.parse, urllib.error
 import xml.etree.ElementTree as ET
+import email.utils
 
 UA = {"User-Agent": "DesignRolesAU-prototype/0.1 (design job aggregator; polite daily crawl)"}
 DELAY = 0.6  # seconds between requests to the same platform
@@ -776,6 +777,14 @@ def nt_gov():
 
 
 # ---------------- Teamtailor career sites (an RSS feed of every open job) ----------------
+def _rss_date(s):
+    """RSS dates like "Wed, 09 Dec 2026 11:10:07 +1100" -> "2026-12-09" (the board expects YYYY-MM-DD)."""
+    try:
+        return email.utils.parsedate_to_datetime(s).strftime("%Y-%m-%d")
+    except Exception:
+        return (s or "")[:10]
+
+
 def teamtailor(host, employer):
     x = get(f"https://{host}/jobs.rss").decode("utf8", "ignore")
     for item in re.findall(r"<item>(.*?)</item>", x, re.S):
@@ -787,7 +796,7 @@ def teamtailor(host, employer):
             continue
         city = ", ".join(c for c in re.findall(r"<tt:city>(.*?)</tt:city>", item) if c) or tag("tt:city")
         yield dict(source="teamtailor", source_id="tt-" + tag("guid")[-60:], employer=employer, title=title, url=tag("link"),
-                   location=city, description=strip_html(tag("description"))[:12000], posted=tag("pubDate"),
+                   location=city, description=strip_html(tag("description"))[:12000], posted=_rss_date(tag("pubDate")),
                    employment_type="", workplace=tag("remoteStatus"), salary_text="", remote_flag=None)
 
 
