@@ -133,6 +133,69 @@ def lever(token, employer):
         )
 
 
+
+# ---------------- Gem ----------------
+def gem(board, employer):
+    """Gem job boards (jobs.gem.com/<board>). Public JSON list, same shape as Greenhouse's."""
+    d = get_json(f"https://api.gem.com/job_board/v0/{board}/job_posts/")
+    for j in d if isinstance(d, list) else d.get("job_posts", d.get("jobs", [])):
+        title = (j.get("title") or "").strip()
+        if not candidate(title):
+            continue
+        loc = j.get("location") or {}
+        loc = loc.get("name", "") if isinstance(loc, dict) else str(loc)
+        offices = [o.get("name", "") for o in (j.get("offices") or []) if isinstance(o, dict)]
+        yield dict(
+            source="gem", source_id=f"gem-{board}-{j.get('id') or j.get('absolute_url', '').rsplit('/', 1)[-1]}",
+            employer=employer, title=title, url=j.get("absolute_url", ""),
+            location=loc or "; ".join(o for o in offices if o),
+            description=strip_html(html.unescape(j.get("content") or "")),
+            posted=(j.get("updated_at") or j.get("first_published_at") or "")[:10], employment_type=(j.get("employment_type") or ""),
+            workplace=(j.get("location_type") or ""), salary_text="", remote_flag=None,
+        )
+
+
+# ---------------- JobAdder ----------------
+def _jobadder_call(action, key, page, **params):
+    q = urllib.parse.urlencode(dict(callback="cb", key=key, **params))
+    raw = get(f"https://apps.jobadder.com/widgets/V1/Jobs/{action}?{q}", headers={"Referer": page}).decode("utf8", "ignore")
+    m = re.search(r"cb\((.*)\)\s*;?\s*$", raw, re.S)
+    body = m.group(1).strip() if m else raw
+    try:
+        return json.loads(body) if body.startswith('"') else body
+    except ValueError:
+        return body
+
+
+def jobadder(key, page, employer):
+    """Careers pages that embed the JobAdder jobs widget (Cbus, ubank, Curtin). key is the widget key in the page's
+    RenderJobList request; page is the careers page, used as the link back (with ?ja-job=<id>) and as the Referer."""
+    listing = _jobadder_call("RenderJobList", key, page, jobsPerPage=500, showHeader="false")
+    for block in re.split(r'<div class="job(?: alt)?">', listing)[1:]:
+        m = re.search(r'data-job-id="(\d+)"[^>]*title="([^"]*)"', block)
+        if not m:
+            continue
+        jid, title = m.group(1), html.unescape(m.group(2)).strip()
+        if not candidate(title):
+            continue
+        tags = [html.unescape(t).strip() for t in re.findall(r"<li[^>]*>\s*([^<]+?)\s*</li>", block)]
+        summary = strip_html((re.search(r'<p class="summary">(.*?)</p>', block, re.S) or [None, ""])[1])
+        date = (re.search(r'date-posted">\s*(\d{1,2})/(\d{1,2})/(\d{4})', block))
+        posted = f"{date.group(3)}-{int(date.group(2)):02d}-{int(date.group(1)):02d}" if date else ""
+        desc = summary
+        try:
+            time.sleep(DELAY)
+            d = _jobadder_call("RenderJobDetails", key, page, jobId=jid)
+            if isinstance(d, str) and len(strip_html(d)) > len(summary):
+                desc = strip_html(d)
+        except Exception:
+            pass
+        loc = place_from_text(" ".join(tags)) or place_from_text(summary + " " + desc) or "Australia"
+        etype = next((t for t in tags if re.search(r"full|part|contract|casual|permanent|temp", t, re.I)), "")
+        yield dict(source="jobadder", source_id=f"ja-{key[:12]}-{jid}", employer=employer, title=title,
+                   url=f"{page}{'&' if '?' in page else '?'}ja-job={jid}", location=loc, description=desc, posted=posted,
+                   employment_type=etype, workplace="", salary_text="", remote_flag=None)
+
 # ---------------- Ashby ----------------
 def ashby(token, employer):
     d = get_json(f"https://api.ashbyhq.com/posting-api/job-board/{token}?includeCompensation=true")

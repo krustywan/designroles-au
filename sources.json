@@ -129,6 +129,21 @@
    "wundermanthompson",
    "VML",
    "Agency"
+  ],
+  [
+   "go1au",
+   "Go1",
+   "Edtech"
+  ],
+  [
+   "spaceship",
+   "Spaceship",
+   "Fintech"
+  ],
+  [
+   "appen",
+   "Appen",
+   "Tech"
   ]
  ],
  "lever": [
@@ -200,6 +215,16 @@
   [
    "envato-2",
    "Envato",
+   "Tech"
+  ],
+  [
+   "Zeller",
+   "Zeller",
+   "Fintech"
+  ],
+  [
+   "megaport",
+   "Megaport",
    "Tech"
   ]
  ],
@@ -1473,6 +1498,11 @@
    "jobs.ikea.com",
    "IKEA Australia",
    "Retail"
+  ],
+  [
+   "careers.ing.com",
+   "ING",
+   "Banking"
   ]
  ],
  "vic_gov": true,
@@ -1571,6 +1601,18 @@
    "CX_1",
    "AustralianSuper",
    "Super"
+  ],
+  [
+   "fa-eugn-saasfaprod1.fa.ocs.oraclecloud.com",
+   "CX_1",
+   "UniSuper",
+   "Super"
+  ],
+  [
+   "fa-euxy-saasfaprod1.fa.ocs.oraclecloud.com",
+   "CX_1",
+   "Guardian Australia",
+   "Media"
   ]
  ],
  "pageup_site": [
@@ -1765,6 +1807,22 @@
    "Retail",
    "endeavour",
    10
+  ],
+  [
+   "https://employmenthero.com/jobs/organisations/hotdoc-tx0mi/",
+   "(?:https://employmenthero\\.com)?/jobs/position/[\\w-]+/",
+   "HotDoc",
+   "Health tech",
+   "employmenthero",
+   1
+  ],
+  [
+   "https://employmenthero.com/jobs/organisations/cg7x81q355/",
+   "(?:https://employmenthero\\.com)?/jobs/position/[\\w-]+/",
+   "Betashares",
+   "Fintech",
+   "employmenthero",
+   1
   ]
  ],
  "sf_classic": [
@@ -1864,7 +1922,44 @@
    "mamamia",
    "Mamamia",
    "Media"
+  ],
+  [
+   "education-perfect",
+   "Education Perfect",
+   "Edtech"
+  ],
+  [
+   "mathspace",
+   "Mathspace",
+   "Edtech"
   ]
  ],
- "atlassian": true
+ "atlassian": true,
+ "gem": [
+  [
+   "linktree",
+   "Linktree",
+   "Tech"
+  ]
+ ],
+ "jobadder": [
+  [
+   "au1_kcycakpxi2yubhvgqiabb7ylry",
+   "https://www.cbussuper.com.au/about-us/careers/current-opportunities",
+   "Cbus",
+   "Super"
+  ],
+  [
+   "AU5_lupbc3cbigbuvhwkwwanoak7uu",
+   "https://www.ubank.com.au/why-ubank/join-our-team",
+   "ubank",
+   "Banking"
+  ],
+  [
+   "AU6_klpob7rbkadenmkicx2r7fya7a",
+   "https://staff.curtin.edu.au/job-vacancies/",
+   "Curtin University",
+   "University"
+  ]
+ ]
 }

@@ -19,7 +19,7 @@ What's next for DesignRoles AU. Tick items off as they ship; add new ones at the
 ## More sources
 - [ ] Connectors still needed: WA Health jobs, Dayforce (QLD Country Bank), SBS, ReadyTech (currentjobs), UKG/Workforce Ready, Airswift
 - [ ] Victorian Government jobs: blocked from GitHub's computers, needs an access request
-- [ ] Employment Hero job board (Betashares, Merchantwise and other small employers post here). Its listing page can't be searched by keyword, so it needs a smarter connector
+- [ ] Employment Hero job board: each employer's own page works with the careers-site reader (HotDoc and Betashares added Dec 19). Add more employers the same way; the board-wide listing still can't be searched by keyword
 - [ ] Optus's own careers site (careers.optus.com.au) only shows 10 jobs per page with no search. Singtel's feed already gives us most Optus roles
 - [ ] Salient Group and other recruiters whose sites don't publish a job feed
 - [x] LiveHire / Humanforce careers pages (Super Retail Group brands), via a reusable "careers site" connector
@@ -37,11 +37,12 @@ What's next for DesignRoles AU. Tick items off as they ship; add new ones at the
 - [x] Chemist Warehouse, EPA Victoria, DFFH's own job board, Law Institute of Victoria (BambooHR)
 - [ ] NSW (iworkfor), ACT and Tasmanian Government boards: they block GitHub and this session, so they wait on Adzuna (above)
 - [x] Dec 12 batch added: Nearmap, hipages, Prezzee, Who Gives A Crap, Koala, Lyka, Finder, Paper Giant, Mamamia, Leonardo.Ai, CSIRO, Bendigo and Adelaide Bank
-- [ ] Dec 12 batch, not added yet:
-  - Platforms we can't read yet (only one employer each so far): WiseTech Global (Pinpoint), Lendi (Trakstar), Stake (Breezy), ubank (JobAdder), HotDoc (Employment Hero), Publicis Sapient (iCIMS)
-  - Guardian Australia uses Greenhouse, but we couldn't find its board name
-  - Careers sites that block GitHub: Domain, Temple & Webster, Aesop, Adore Beauty, Harrison.ai, Annalise.ai, QUT
-  - Careers pages that show no job platform (roles probably only on SEEK or LinkedIn, or loaded by script): Linktree, Go1, me&u, Officeworks, David Jones, ING, Spaceship, Aware Super, Cbus, UniSuper, ThinkPlace, Liquid Interactive, Humaan, UTS
+- [x] Dec 19 batch added: Go1, Spaceship, Appen, Zeller, Megaport, Education Perfect, Mathspace, UniSuper, Guardian Australia, ING, Linktree (new Gem reader), Cbus, ubank and Curtin University (new JobAdder reader), HotDoc and Betashares (Employment Hero job pages)
+- [ ] Dec 19 batch, not added yet (checked with a real browser):
+  - Still blocked even in a real browser: Domain, Harrison.ai, Annalise.ai, Aesop, QUT (its NGA jobs site shows a "confirm you are human" check)
+  - No job platform found (roles probably only on SEEK or LinkedIn): Temple & Webster, Adore Beauty, Officeworks, David Jones, Aware Super, UTS, ThinkPlace, Liquid Interactive, Humaan, Symplicit, Meld Studios, Josephmark, Thinkerbell, Sendle, Webjet, Today Design (site timed out)
+  - Platforms we can't read yet (one employer each): me&u (HiBob), Cover Genius (Kula), Tanda (its own system), Slalom (jobs.slalom.com), Employment Hero itself (its own jobs widget), WiseTech Global (Pinpoint), Lendi (Trakstar), Stake (Breezy), Publicis Sapient (iCIMS)
+  - Healthengine uses a SmartRecruiters widget, but its public job list is empty; IBM iX's careers site didn't return roles through our reader
 
 ## Board
 - [ ] Remember when each role was first seen, so "new this week" works

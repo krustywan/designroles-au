@@ -33,6 +33,10 @@ def tasks():
         t.append((f"vic-jobtools/{org}", sec, lambda o=org, emp=emp: C.vic_jobtools(o, emp)))
     for acct, emp, sec in SRC.get("workable", []):
         t.append((f"workable/{acct}", sec, lambda a=acct, emp=emp: C.workable(a, emp)))
+    for board, emp, sec in SRC.get("gem", []):
+        t.append((f"gem/{board}", sec, lambda b=board, emp=emp: C.gem(b, emp)))
+    for key, page, emp, sec in SRC.get("jobadder", []):
+        t.append((f"jobadder/{emp}", sec, lambda k=key, p=page, emp=emp: C.jobadder(k, p, emp)))
     if SRC.get("atlassian"):
         t.append(("atlassian", "Tech", C.atlassian))
     for host, emp, sec in SRC.get("teamtailor", []):
