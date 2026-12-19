@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 set +e
-python discovery/newcheck.py 2>&1 | cut -c1-400
+pip install -q playwright >/dev/null 2>&1
+python discovery/newcheck.py 2>&1 | cut -c1-900
 exit 0

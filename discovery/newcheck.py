@@ -1,20 +1,21 @@
-import json, urllib.request
-for base in ("https://designroles.au", "https://krustywan.github.io/designroles-au"):
-    try:
-        d = json.load(urllib.request.urlopen(base + "/jobs.json", timeout=30)); print("FROM", base, d["generated"], len(d["jobs"])); break
-    except Exception as e:
-        print("ERR", base, e)
-J = d["jobs"]
-for i, j in enumerate(J):
-    if j["id"].startswith("372e1aa569"):
-        print("IDX", i, "page", i // 20 + 1)
-        for k, v in j.items():
-            print("F", k, "=", str(v)[:700].replace("\n", " / "))
-        try:
-            r = urllib.request.urlopen(urllib.request.Request(j["url"], headers={"User-Agent": "Mozilla/5.0"}), timeout=30)
-            b = r.read().decode("utf8", "ignore")
-            import re
-            print("LAND", r.status, r.geturl()[:200], "|", (re.search(r"<title>(.*?)</title>", b, re.S) or [0, ""])[1][:120].strip(), "| has title:", "Community" in b)
-        except Exception as e:
-            print("LAND ERR", e)
-print("IDS", [j["id"] for j in J[:3]])
+import json, urllib.request, sys
+sys.path.insert(0, ".")
+import tagger as T
+d = json.load(urllib.request.urlopen("https://designroles.au/jobs.json", timeout=30))
+for j in d["jobs"]:
+    if T.discipline(j["title"], j.get("summary", "")) is None:
+        print("DROP", j["employer"][:30], "|", j["title"][:70], "|", j["source"])
+print("APSLINKS", sum(1 for j in d["jobs"] if j["url"].endswith("/s/job-search")), "of", sum(1 for j in d["jobs"] if j["source"] == "aps-gazette"))
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page()
+    pg.goto("https://www.apsjobs.gov.au/s/job-search", wait_until="domcontentloaded", timeout=60000)
+    pg.wait_for_timeout(12000)
+    hrefs = pg.eval_on_selector_all("a[href]", "els => els.map(e => e.href)")
+    print("APSHREFS", [h for h in dict.fromkeys(hrefs) if "job" in h.lower()][:10])
+    for u in ("https://www.apsjobs.gov.au/s/job-search?searchString=Community%20Customer%20Experience",
+              "https://www.apsjobs.gov.au/s/job-search?keyword=Community%20Customer%20Experience"):
+        pg.goto(u, wait_until="domcontentloaded", timeout=60000); pg.wait_for_timeout(12000)
+        t = pg.inner_text("body")
+        print("APSQ", u[-45:], "| mentions title:", "Community & Customer Experience" in t, "| len", len(t), "|", " ".join(t.split())[:300])
+    b.close()
