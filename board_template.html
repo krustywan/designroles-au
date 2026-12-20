@@ -263,10 +263,11 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4)}
 .sh h2{margin:0;font-size:21px;font-weight:650;letter-spacing:-.02em;flex:1}
 .sclear{border:0;background:none;color:var(--on-s);font:inherit;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 12px;margin-right:4px;cursor:pointer}
 .sclear[hidden]{display:none}
-dialog.sheet .sb{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+dialog.sheet .sb{padding-bottom:8px}
 .sb{padding:0 12px 10px}
-.sf{display:flex;gap:10px;padding:12px 20px 20px;position:sticky;bottom:0;background:var(--s-lowest);border-top:1px solid var(--ov)}
-.sf .btn{flex:1;min-height:52px}
+/* Done: pinned to the bottom of every filter sheet (Seek-style); choices apply as you tap, Done just closes */
+.sf{display:flex;gap:10px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:1;background:var(--s-lowest);border-top:1px solid var(--ov)}
+.sf .btn{flex:1;min-height:52px;border-radius:14px;font-size:17px}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--s-c);cursor:pointer;font-size:22px}
 
 footer{padding:28px 0 48px;color:var(--on-sv);font-size:13px}
@@ -502,8 +503,9 @@ body.role-open .burger{visibility:hidden}   /* a role open full-screen on a phon
 </main>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
- <div class="sh"><h2 id="sheet-h" tabindex="-1" autofocus>Filters</h2><button type="button" class="sclear" id="resetf">Clear</button><button class="x" id="closef" aria-label="Done">×</button></div>
+ <div class="sh"><h2 id="sheet-h" tabindex="-1" autofocus>Filters</h2><button type="button" class="sclear" id="resetf">Clear</button><button class="x" id="closef" aria-label="Close">×</button></div>
  <div class="sb" id="sheetbody"></div>
+ <div class="sf"><button type="button" class="btn primary" id="donef">Done</button></div>
 </dialog>
 <dialog class="sdrawer" id="sdrawer" aria-label="Search roles">
  <div class="sd-top"><h2 id="sdtitle" tabindex="-1" autofocus>Search roles</h2><button type="button" class="sd-x" id="sdclose" aria-label="Close search">×</button></div>
@@ -868,6 +870,7 @@ $('list').addEventListener('keydown', e => {
 let qt; $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { st.q = $('q').value.trim(); changed(); }, 200); });
 $('sort').addEventListener('input', () => { st.sort = $('sort').value; st.page = 1; render(); });
 $('closef').addEventListener('click', () => closeMenu(true));
+$('donef').addEventListener('click', () => closeMenu(true));
 $('resetf').addEventListener('click', () => clearMenu(st.pop));
 $('sheet').addEventListener('close', () => { if (st.pop) { st.pop = null; render(true); } });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeMenu(true); });
