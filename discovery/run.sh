@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Probe: print today's board entries for employers missing a logo
-set -e
-curl -sLI https://designroles.com.au/jobs.json | head -5
-curl -sL https://designroles.com.au/jobs.json -o /tmp/j.json
+curl -sIL https://krustywan.github.io/designroles-au/jobs.json | grep -iE "^(HTTP|location)"
+curl -sIL https://krustywan.github.io/designroles-au/ | grep -iE "^(HTTP|location)"
+curl -sL https://krustywan.github.io/designroles-au/jobs.json -o /tmp/j.json
 python - <<'PY'
 import json
 for x in json.load(open('/tmp/j.json'))['jobs']:
