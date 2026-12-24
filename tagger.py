@@ -7,8 +7,10 @@ import re
 # ---------- Discipline ----------
 # Order matters: first match on the TITLE wins. Description is only used to break ties.
 DISCIPLINES = [
-    ("Research", r"\b(ux|user|design|customer|experience|product|usability|qualitative|mixed[- ]methods)\s+research(er)?\b|research\s*ops|research operations|researchops|\buxr\b|research (lead|manager|designer)|research enablement|survey insights|behaviou?ral scien|human factors|customer listening|voice of (the )?customer"),
-    ("Service, strategy & CX", r"service design|business design|design strateg|strategic design|\bcx\b|customer experience|human[- ]cent(red|ered)|\bhcd\b|innovation design|experience strateg|journey (design|manager|lead|specialist)|co-?design|design thinking|cx analyst|customer experience analyst|experience improvement|customer strateg|proposition (design|lead|manager)|product discovery|engagement strateg|venture (lead|design)|inclusive (products?|design)"),
+    ("Research", r"\b(ux|cx|user|design|customer|experience|product|usability|qualitative|mixed[- ]methods)\s+research(er)?\b|research\s*ops|research operations|researchops|\buxr\b|research (lead|manager|designer)|research enablement|survey insights|behaviou?ral scien|human factors"),
+    # Before CX, so a service design role in a customer experience team ("Service Designer, Customer Experience") stays here.
+    ("Strategic & service design", r"service design|business design|design strateg|strategic design|human[- ]cent(red|ered)|\bhcd\b|innovation design|(?<!customer )experience strateg|journey design|co-?design|design thinking|proposition (design|lead|manager)|product discovery|engagement strateg|venture (lead|design)|inclusive (products?|design)"),
+    ("Customer experience (CX)", r"\bcx\b|customer experience|voice of (the )?customer|customer listening|journey (manager|lead|specialist)|experience improvement|customer strateg"),
     ("Content", r"content design|content (?:&|and) (?:ai )?knowledge|content op(eration)?s\b|contentops|ux writ|content strateg|conversation(al)? design|copywriter.*(ux|product)|ux copy"),
     ("Systems & DesignOps", r"design system|designops|design ops|design operations|design technologist|design engineer|ui engineer.*design"),
     ("Leadership", r"head of (design|ux|user research|design research|ux research|experience|cx|product design|service design)|design (director|manager)|director.*(design|experience)|(ux|cx|research|experience design|product design|service design|content design) (manager|director)|chief design|vp.*design"),
@@ -16,6 +18,7 @@ DISCIPLINES = [
     ("Visual & brand", r"visual design|graphic design|brand design|motion design|illustrat|creative (lead|director|designer)|digital designer|multimedia design|presentation design|art director|communications? design|\bdesigner|\bdesign lead"),
 ]
 DISC_RE = [(name, re.compile(p, re.I)) for name, p in DISCIPLINES]
+DISC_BY_NAME = dict(DISC_RE)
 
 # ---------- Accessibility ----------
 # Digital accessibility roles. Checked before the exclusions below, because many of them are called
@@ -107,14 +110,29 @@ def discipline(title, desc=""):
         if rx.search(t):
             # A generic "Designer" / "Design Lead" title (even with a team name after it): use the description to pick a better discipline.
             if name == "Visual & brand" and re.match(r"(senior |junior |lead |principal )?(designer|design lead)\b(?!.*\b(graphic|visual|brand|motion|creative)\b)", t.strip(), re.I):
-                for n2, rx2 in DISC_RE[:-1]:
-                    if len(rx2.findall(desc or "")) >= 3:
+                hits = {n2: len(rx2.findall(desc or "")) for n2, rx2 in DISC_RE[:-1]}
+                sd, cx = "Strategic & service design", "Customer experience (CX)"
+                for n2 in hits:
+                    # Service design ads talk about CX too, so the two count together and the stronger one wins.
+                    if n2 == sd and hits[sd] + hits[cx] >= 3:
+                        return sd if hits[sd] >= hits[cx] else cx
+                    if hits[n2] >= 3:
                         return n2
             return name
     # Research titles that are generic ("Researcher") count only if the description is about UX/design research.
     if re.search(r"\bresearcher\b", t, re.I) and re.search(r"user research|ux research|design research|usability", desc or "", re.I):
         return "Research"
     return None
+
+
+def current_discipline(old, title, desc=""):
+    """The category for a role kept from an earlier board. Only the summary is left by then, not the full ad, so the
+    old category stands unless it no longer exists or the title now clearly belongs in CX."""
+    new = discipline(title, desc)
+    known = {n for n, _ in DISCIPLINES} | {"Accessibility"}
+    if new and (old not in known or new == "Customer experience (CX)" and DISC_BY_NAME[new].search(title or "")):
+        return new
+    return old
 
 
 # ---------- Seniority & leadership ----------

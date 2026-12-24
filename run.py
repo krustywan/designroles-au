@@ -281,6 +281,8 @@ if __name__ == "__main__":
     jobs = build(raw)
     perth = time.gmtime(time.time() + 8 * 3600)  # GitHub's computers run on UTC; the board shows Perth time
     carry_over(jobs, old)
+    for j in jobs:   # roles kept from an earlier board follow today's categories
+        j["discipline"] = T.current_discipline(j["discipline"], j["title"], j.get("summary", ""))
     for j in jobs:   # one format everywhere: "City, STATE" (the ad's own wording stays in location_raw, for search)
         raw = j.get("location_raw") or j.get("location") or ""
         j["location_raw"] = raw

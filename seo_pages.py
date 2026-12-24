@@ -17,7 +17,8 @@ MIN_COMBO = 3
 
 DISCIPLINES = [  # (name on the board, address, one-line explanation for readers and answer engines)
     ("UX, UI & product", "ux-ui-product", "UX, UI, product and interaction designers who shape digital products and services."),
-    ("Service, strategy & CX", "service-strategy-cx", "Service designers, CX strategists and customer experience leads who design end-to-end experiences."),
+    ("Strategic & service design", "strategic-service-design", "Service designers, strategic designers and business designers who shape end-to-end services and experiences."),
+    ("Customer experience (CX)", "customer-experience", "CX leads, voice of customer specialists, journey managers and customer experience strategists who improve how customers experience an organisation."),
     ("Research", "research", "User researchers, design researchers and insights specialists who study how people behave and what they need."),
     ("Content", "content", "Content designers, UX writers and content strategists who make information clear and useful."),
     ("Visual & brand", "visual-brand", "Graphic, visual, brand and communication designers."),
@@ -25,6 +26,7 @@ DISCIPLINES = [  # (name on the board, address, one-line explanation for readers
     ("Accessibility", "accessibility", "Digital accessibility specialists, consultants, testers and inclusive design leads who make websites and apps work for everyone."),
     ("Leadership", "leadership", "Design managers, heads of design and design directors."),
 ]
+MOVED = {"service-strategy-cx": "strategic-service-design"}   # old address -> new one, so links and search results keep working
 PLACES = [  # (state code on the board, address, name in headings, name in sentences) - A to Z, Remote last
     ("SA", "adelaide", "Adelaide and SA", "Adelaide and South Australia"),
     ("QLD", "brisbane", "Brisbane and QLD", "Brisbane and Queensland"),
@@ -190,6 +192,16 @@ def build(d, BASE, LIVE, head, e):
 {role_list(x)}""",
                  [{"@type": "CollectionPage", "name": f"{name} jobs in {pl[2]}", "url": f"{BASE}/jobs/{slug}/{pl[1]}/", "dateModified": today,
                    "mainEntity": item_list(x)}])
+
+    # ---------- old category addresses ----------
+    for old, new in MOVED.items():
+        for sub in [""] + [pl[1] + "/" for pl in PLACES]:
+            to = f"/jobs/{new}/" + (sub if any(s == new and pl[1] + "/" == sub for _, s, pl, _ in combos) else "")
+            os.makedirs(f"jobs/{old}/{sub}", exist_ok=True)
+            open(f"jobs/{old}/{sub}index.html", "w").write(
+                f'<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><title>This page has moved · DesignRoles AU</title>'
+                f'<link rel="canonical" href="{e(BASE + to)}"><meta http-equiv="refresh" content="0; url={e(to)}"></head>'
+                f'<body><p>This page has moved to <a href="{e(to)}">{e(to)}</a>.</p></body></html>')
 
     # ---------- /jobs/<location>/ ----------
     for code, slug, label, sentence in PLACES:
