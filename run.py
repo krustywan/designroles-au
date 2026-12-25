@@ -129,8 +129,16 @@ FAILED = set()   # sources that could not be read this run
 SKIPPED = set()  # sources deliberately not read this run
 
 
+# Employers whose ads never go on the board (e.g. ones that repost other companies' ads under their own name).
+try:
+    HIDDEN = {k for k in json.load(open("hidden_employers.json")) if not k.startswith("_")}
+except FileNotFoundError:
+    HIDDEN = set()
+
+
 def build(raw):
     out, seen = [], set()
+    raw = [j for j in raw if (j.get("employer") or (j.get("_reuse") or {}).get("employer") or "").strip() not in HIDDEN]
     raw = sorted(raw, key=lambda j: j.get("source") == "adzuna")   # Adzuna last: the employer's own ad wins a duplicate
     for j in raw:
         title = re.sub(r"\s+", " ", j["title"]).strip()
@@ -236,6 +244,8 @@ def carry_over(jobs, old):
             continue
         if not (T.discipline(j["title"], j.get("summary", "")) and still_in_scope(j)):
             continue  # today's rules rule it out (e.g. an overseas role kept from before a rule change)
+        if (j.get("employer") or "").strip() in HIDDEN:
+            continue
         if j.get("source") == "adzuna":
             if (j.get("location") or "Australia") in ("Australia", C.NO_PLACE):   # kept from before the ad's own city was read
                 where = C.place_from_text(j["title"] + " " + (j.get("summary") or ""))
