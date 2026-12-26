@@ -412,18 +412,21 @@ KEYWORDS = ["designer", "design", "user experience", "UX", "researcher", "servic
 
 
 # ---------------- Workday (public cxs API) ----------------
-WD_BLOCKS = [0]   # Workday employers refused in a row; after 3, Workday is blocking us for the day
+# Workday employers refused in a row, per Workday server (wd3, wd105...). After 3, we leave that server alone for the day.
+# Counted per server because each one limits us separately: wd3 can refuse everything while wd105 answers normally.
+WD_BLOCKS = {}
 
 
 def workday(host, tenant, site, employer):
-    if WD_BLOCKS[0] >= 3:
-        raise RuntimeError("skipped: Workday is refusing requests today")
+    server = host.split(".")[1]
+    if WD_BLOCKS.get(server, 0) >= 3:
+        raise RuntimeError(f"skipped: Workday server {server} is refusing requests today")
     try:
         yield from _workday(host, tenant, site, employer)
-        WD_BLOCKS[0] = 0
+        WD_BLOCKS[server] = 0
     except urllib.error.HTTPError as e:
         if e.code == 429:
-            WD_BLOCKS[0] += 1
+            WD_BLOCKS[server] = WD_BLOCKS.get(server, 0) + 1
         raise
 
 
