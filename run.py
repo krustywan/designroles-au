@@ -133,7 +133,7 @@ def manual_roles(have):
     for m in json.load(open("manual_roles.json")):
         if m["show_until"] < today or m["source_id"] in have or m["task"] not in FAILED | SKIPPED:
             continue
-        out.append(dict(m, _task="manual", workplace="", salary_text="", remote_flag=None))
+        out.append(dict(m, _task="manual", workplace=m.get("workplace", ""), salary_text="", remote_flag=None))
     log.append(f"added by hand: {len(out)} roles")
     return out
 
