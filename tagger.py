@@ -77,7 +77,7 @@ CX_DESIGN = re.compile(r"(service|experience|cx|ux|product|human[- ]centred|huma
                        r"co-?design|digital (experience|product|channel|service)", re.I)
 
 
-HARD_EXCLUDE = re.compile(r"infrastructure|planning and design|capital works|urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
+HARD_EXCLUDE = re.compile(r"organi[sz]ational design|infrastructure|planning and design|capital works|urban design|town plann|visual merchandis|cyber ?cx|supervisor|integrity|ethics|grants?\b|teacher|classroom|lecturer|tutor|venue|\(wood\)|\(metal\)|school|kindergarten|early childhood|csa \||design manager - |design coordinator - |civil|drainage|\brail\b|\broad\b|\bbridge\b|tunnel", re.I)
 NON_DIGITAL = re.compile(r"garment|apparel|fashion|homewares|soft home|hard home|interior design|architectural (design|drafting|documentation)|building design|cad draft|technical cad|furniture|kitchen|landscape|joinery|packaging design|textile|footwear|jewell?ery|print designer|millinery|tech pack", re.I)
 
 
