@@ -122,7 +122,20 @@ def collect():
         for got, line in list(b) + list(a):
             raw += got
             log.append(line)
-    return raw
+    return raw + manual_roles({j.get("source_id") for j in raw})
+
+
+def manual_roles(have):
+    """Roles added by hand (manual_roles.json), for ads on a site we can't read at the moment. Each one names the source
+    it belongs to: as soon as that source can be read again, the source decides whether the role is still open.
+    Until then it stays up to its show_until date."""
+    today, out = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600)), []
+    for m in json.load(open("manual_roles.json")):
+        if m["show_until"] < today or m["source_id"] in have or m["task"] not in FAILED | SKIPPED:
+            continue
+        out.append(dict(m, _task="manual", workplace="", salary_text="", remote_flag=None))
+    log.append(f"added by hand: {len(out)} roles")
+    return out
 
 
 FAILED = set()   # sources that could not be read this run
@@ -181,8 +194,9 @@ def build(raw):
                for e, t, src in seen):
             continue
         seen.add((emp_key, t_key, j["source"]))
-        # Adzuna roles must link through Adzuna's own redirect_url (its terms), so it isn't checked or rewritten
-        url, link_type = (j["url"], "ad") if j["source"] == "adzuna" else C.resolve_link(j)
+        # Adzuna roles must link through Adzuna's own redirect_url (its terms), so it isn't checked or rewritten.
+        # Nor are roles added by hand: the site that refuses us would make a good link look broken
+        url, link_type = (j["url"], "ad") if j["source"] == "adzuna" or j.get("_task") == "manual" else C.resolve_link(j)
         if re.search(r"internalcareers|internaljobs|/internal", url, re.I):
             continue  # staff-only job boards: not open to the public
         time.sleep(0.3)

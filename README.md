@@ -17,6 +17,7 @@ Python 3.10+, standard library only. One run takes about 10 minutes, because of 
 | --- | --- |
 | `sources.json` | Employers and portals to crawl, grouped by hiring platform |
 | `connectors.py` | One connector per platform: Greenhouse, Lever, Ashby, SmartRecruiters, PageUp (RSS), Workday, SuccessFactors (RSS), Radancy, Avature, WA, Victorian and Queensland government boards, the APS Public Service Gazette, Remotive. Also the link checker |
+| `manual_roles.json` | Roles added by hand when their site can't be read. Each drops off on its `show_until` date, or when its site can be read again |
 | `tagger.py` | Rule-based tagging: discipline, seniority, people leader, state, work mode, employment type, advertised pay, recruiter flag |
 | `run.py` | Runs the connectors, filters to Australian/APAC-remote design roles, de-duplicates, tags, writes `jobs.json` |
 | `board_template.html` / `build_board.py` | The board page; data is embedded at build time |
